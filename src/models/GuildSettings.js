@@ -1,0 +1,120 @@
+// ─────────────────────────────────────────────────────────────
+//  src/models/GuildSettings.js  —  Per-Guild Configuration
+//
+//  Rather than hard-coding every setting in .env (which would
+//  make the bot single-server only), we store per-guild config
+//  in MongoDB.  This lets server admins customise behaviour
+//  through future /config commands without a bot restart.
+//
+//  The document is upserted (created if missing, updated if
+//  present) whenever a setting changes, so there is never a
+//  need to manually seed the collection.
+// ─────────────────────────────────────────────────────────────
+
+const { Schema, model, models } = require('mongoose');
+
+// ── Role Giving sub-schema ────────────────────────────────────
+//
+//  Maps each named category (staff, friend, vip, guest, girl)
+//  to a real Discord role ID in this guild.  Admins configure
+//  these mappings once via /roleconfig; after that, staff use
+//  the shorthand commands (/staff @user etc.) without ever
+//  needing to know or type the actual role ID.
+//
+//  WHY store IDs rather than names?
+//  Role names can be changed by any admin at any time.  Role IDs
+//  are permanent — they survive renames, server transfers, and
+//  permission changes.  Always reference Discord entities by ID.
+//
+//  roleGivingPermission controls who can use the role-giving
+//  commands.  It mirrors modRolePosition — the number is the
+//  minimum role *position* required.  Defaults to 1 so that
+//  any non-default role can assign roles, matching the pattern
+//  already used for moderation commands.
+const RoleGivingSchema = new Schema({
+  staffRoleId:  { type: String, default: null },
+  friendRoleId: { type: String, default: null },
+  vipRoleId:    { type: String, default: null },
+  guestRoleId:  { type: String, default: null },
+  girlRoleId:   { type: String, default: null },
+
+  // Minimum role position needed to USE the role-giving commands.
+  // Set higher to restrict to senior staff only.
+  requiredRolePosition: { type: Number, default: 1 },
+
+  // Whether to post a log embed to the mod-log channel when a
+  // role is given or removed.  Useful to have an audit trail
+  // but some servers prefer to keep it quiet.
+  logActions: { type: Boolean, default: true },
+}, { _id: false });
+
+const GuildSettingsSchema = new Schema(
+  {
+    guildId: {
+      type:     String,
+      required: true,
+      unique:   true,   // one document per guild
+      index:    true,
+    },
+
+    // Channel where F.R.I.D.A.Y posts moderation log embeds.
+    // Falls back to process.env.MOD_LOG_CHANNEL_ID if not set.
+    modLogChannelId: {
+      type:    String,
+      default: null,
+    },
+
+    // Whether to DM users when they are punished.
+    notifyOnPunish: {
+      type:    Boolean,
+      default: true,
+    },
+
+    // The lowest role *position* that may use mod commands.
+    // Role positions are integers assigned by Discord (higher = more powerful).
+    modRolePosition: {
+      type:    Number,
+      default: 1,
+    },
+
+    // Preset reasons shown in the select menu during moderation flows.
+    // Server admins can populate this via a future /config command.
+    reasonPresets: {
+      type:    [String],
+      default: [
+        'Spamming',
+        'Hate speech',
+        'Harassment',
+        'NSFW content',
+        'Impersonation',
+        'Raiding',
+        'Other (specify)',
+      ],
+    },
+
+    // ── Role Giving configuration ─────────────────────────
+    // Populated by /roleconfig.  All fields default to null
+    // so the bot can detect "not configured yet" gracefully.
+    roleGiving: {
+      type:    RoleGivingSchema,
+      default: () => ({}),
+    },
+  },
+  { timestamps: true }
+);
+
+// ── Static helper: fetch or create settings for a guild ───────
+//
+// Using findOneAndUpdate with upsert:true is safer than a
+// separate find → save pattern because it's a single atomic
+// operation — no race condition if two events fire simultaneously
+// for a brand-new guild.
+GuildSettingsSchema.statics.forGuild = async function (guildId) {
+  return this.findOneAndUpdate(
+    { guildId },
+    { $setOnInsert: { guildId } }, // only write on INSERT, not every read
+    { upsert: true, new: true }
+  );
+};
+
+module.exports = models.GuildSettings ?? model('GuildSettings', GuildSettingsSchema);

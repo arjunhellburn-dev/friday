@@ -1,0 +1,25 @@
+{
+  "name": "friday-bot",
+  "version": "1.0.0",
+  "description": "F.R.I.D.A.Y - Fully Responsive Intelligent Discord Assistant for You",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.5",
+    "mongodb": "^7.2.0",
+    "mongoose": "^8.2.0",
+    "ms": "^2.1.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
