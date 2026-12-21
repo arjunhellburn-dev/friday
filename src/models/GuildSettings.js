@@ -208,6 +208,38 @@ const GuildSettingsSchema = new Schema(
         default: [],
       },
     },
+
+    // ── Verification System ───────────────────────────────
+    verification: {
+      enabled:          { type: Boolean, default: false },
+      type:             { type: String,  enum: ['button', 'captcha', 'passcode', 'allowlist', 'adaptive', 'webcheck'], default: 'button' },
+      unverifiedRoleId: { type: String,  default: null },
+      verifiedRoleId:   { type: String,  default: null },
+      channelId:        { type: String,  default: null },
+      panelMessageId:   { type: String,  default: null },
+      captcha: {
+        color:      { type: String,  default: '#5865F2' },
+        length:     { type: Number,  default: 6 },
+        lines:      { type: Number,  default: 4 },
+        sensitive:  { type: Boolean, default: false },
+        numbers:    { type: Boolean, default: true },
+        timeoutSec: { type: Number,  default: 120 },
+      },
+      adaptive: {
+        strictness: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+      },
+      webcheck: {
+        blockVpn:  { type: Boolean, default: true },
+        altAction: { type: String,  enum: ['block', 'kick', 'ban', 'log'], default: 'block' },
+      },
+      passcodes: { type: [String], default: [] },
+      allowlist: { type: [String], default: [] },
+      stats: {
+        totalVerified: { type: Number, default: 0 },
+        totalFailed:   { type: Number, default: 0 },
+        totalBlocked:  { type: Number, default: 0 },
+      },
+    },
   },
   { timestamps: true }
 );

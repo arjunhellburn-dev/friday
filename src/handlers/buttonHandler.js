@@ -47,6 +47,7 @@ const { Poll, buildPollEmbed, buildPollButtons } = require('../services/pollServ
 const { Giveaway, buildGiveawayEmbed, buildGiveawayButtons } = require('../services/giveawayService');
 const { resolveTargetVC } = require('../services/joinToCreateService');
 const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
+const verificationService = require('../services/verificationService');
 const {
   modActionEmbed,
   errorEmbed,
@@ -156,6 +157,83 @@ async function handleButton(interaction, client) {
       )],
       ephemeral: true,
     });
+  }
+
+  // ── VERIFICATION buttons ──────────────────────────────────
+  if (action === 'verify') {
+    const sub = parts[2];
+    const GuildSettings = require('../models/GuildSettings');
+    const gs = await GuildSettings.forGuild(guild.id);
+    const v = gs.verification || {};
+
+    if (!v.enabled) {
+      return interaction.reply({ embeds: [errorEmbed('Verification Disabled', 'Verification is currently disabled on this server.')], ephemeral: true });
+    }
+
+    const member = await guild.members.fetch(user.id).catch(() => null);
+    if (!member) return interaction.reply({ embeds: [errorEmbed('Error', 'Could not resolve your membership.')], ephemeral: true });
+
+    if (sub === 'modal') {
+      const modal = new ModalBuilder()
+        .setCustomId('friday_verifymodal_captcha')
+        .setTitle('Enter Captcha Code')
+        .addComponents(
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder().setCustomId('verify_code').setLabel('Type the characters shown in the image').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(16)
+          )
+        );
+      return interaction.showModal(modal);
+    }
+
+    if (sub === 'start') {
+      if (v.type === 'button') {
+        await interaction.deferReply({ ephemeral: true });
+        await verificationService.completeVerification(member);
+        return interaction.editReply({ embeds: [successEmbed('Verified!', '✅ You have been verified and unlocked access to the server.')] });
+      }
+
+      if (v.type === 'allowlist') {
+        if ((v.allowlist || []).includes(user.id)) {
+          await interaction.deferReply({ ephemeral: true });
+          await verificationService.completeVerification(member);
+          return interaction.editReply({ embeds: [successEmbed('Verified!', '✅ You are on the allowlist and have been verified.')] });
+        }
+        await GuildSettings.updateOne({ guildId: guild.id }, { $inc: { 'verification.stats.totalBlocked': 1 } });
+        return interaction.reply({ embeds: [errorEmbed('Allowlist Required', 'You are not on this server\'s verification allowlist. Contact staff for access.')], ephemeral: true });
+      }
+
+      if (v.type === 'passcode') {
+        const modal = new ModalBuilder()
+          .setCustomId('friday_verifymodal_passcode')
+          .setTitle('Server Passcode Verification')
+          .addComponents(
+            new ActionRowBuilder().addComponents(
+              new TextInputBuilder().setCustomId('verify_code').setLabel('Enter the server passcode').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(64)
+            )
+          );
+        return interaction.showModal(modal);
+      }
+
+      // captcha | adaptive | webcheck
+      await interaction.deferReply({ ephemeral: true });
+      const challenge = await verificationService.createCaptchaChallenge(guild, user.id);
+      const { EmbedBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+      const embed = new EmbedBuilder()
+        .setTitle('🔐 Complete Captcha Verification')
+        .setDescription(
+          `Type the characters shown in the image below.\n` +
+          `• **Timeout:** ${challenge.timeoutSec}s\n` +
+          `• **Case Sensitive:** ${v.captcha?.sensitive ? 'Yes' : 'No'}`
+        )
+        .setImage('attachment://captcha.png');
+
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId('friday_verify_modal').setLabel('Enter Code').setEmoji('⌨️').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId('friday_verify_start').setLabel('New Captcha').setEmoji('🔄').setStyle(ButtonStyle.Secondary)
+      );
+
+      return interaction.editReply({ embeds: [embed], components: [row], files: [challenge.attachment] });
+    }
   }
 
   // ── TICKET buttons ────────────────────────────────────────

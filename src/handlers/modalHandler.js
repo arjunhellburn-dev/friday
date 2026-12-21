@@ -23,6 +23,9 @@ const { errorEmbed, successEmbed, confirmationEmbed } = require('../utils/embedB
 const { buildConfirmationComponents }  = require('../utils/componentBuilder');
 const { TempVoiceChannel }             = require('../services/joinToCreateService');
 const ticketService                    = require('../services/ticketService');
+const GuildSettings                    = require('../models/GuildSettings');
+const VerificationSession              = require('../models/VerificationSession');
+const verificationService              = require('../services/verificationService');
 
 async function handleModal(interaction, client) {
   const { customId } = interaction;
@@ -31,6 +34,47 @@ async function handleModal(interaction, client) {
   const parts = customId.split('_');
   const action = parts[1];
   const pendingKey = parts[2];
+
+  // ── Verification Modals (Captcha / Passcode) ──────────────
+  if (action === 'verifymodal') {
+    await interaction.deferReply({ ephemeral: true });
+    const mode = parts[2]; // captcha | passcode
+    const input = interaction.fields.getTextInputValue('verify_code').trim();
+    const gs = await GuildSettings.forGuild(interaction.guildId);
+    const v = gs.verification || {};
+    const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+
+    if (!member) return interaction.editReply({ embeds: [errorEmbed('Error', 'Could not resolve your membership.')] });
+
+    if (mode === 'passcode') {
+      if ((v.passcodes || []).includes(input)) {
+        await verificationService.completeVerification(member);
+        return interaction.editReply({ embeds: [successEmbed('Verified!', '✅ Passcode accepted. Welcome to the server!')] });
+      }
+      await GuildSettings.updateOne({ guildId: interaction.guildId }, { $inc: { 'verification.stats.totalFailed': 1 } });
+      return interaction.editReply({ embeds: [errorEmbed('Invalid Passcode', 'That passcode is incorrect.')] });
+    }
+
+    const session = await VerificationSession.findOne({ guildId: interaction.guildId, userId: interaction.user.id });
+    if (!session || session.expiresAt.getTime() < Date.now()) {
+      await GuildSettings.updateOne({ guildId: interaction.guildId }, { $inc: { 'verification.stats.totalFailed': 1 } });
+      return interaction.editReply({ embeds: [errorEmbed('Captcha Expired', 'Your captcha expired. Click **New Captcha** to get a fresh one.')] });
+    }
+
+    const matches = session.sensitive
+      ? input === session.code
+      : input.toUpperCase() === session.code.toUpperCase();
+
+    if (!matches) {
+      session.attempts += 1;
+      await session.save();
+      await GuildSettings.updateOne({ guildId: interaction.guildId }, { $inc: { 'verification.stats.totalFailed': 1 } });
+      return interaction.editReply({ embeds: [errorEmbed('Incorrect Code', 'That code did not match. Try again or request a **New Captcha**.')] });
+    }
+
+    await verificationService.completeVerification(member);
+    return interaction.editReply({ embeds: [successEmbed('Verified!', '✅ Captcha solved! You now have access to the server.')] });
+  }
 
   // ── Ticket Intake Modal ───────────────────────────────────
   if (action === 'ticketmodal') {

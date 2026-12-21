@@ -15,6 +15,7 @@ const chalk = require('chalk');
 const GuildSettings = require('../models/GuildSettings');
 const { handleMemberJoin } = require('../services/inviteService');
 const { sendWelcomeMessage } = require('../services/welcomeService');
+const { evaluateAdaptiveRisk, completeVerification } = require('../services/verificationService');
 
 module.exports = {
   name:  'guildMemberAdd',
@@ -35,6 +36,24 @@ module.exports = {
         if (role && member.guild.members.me?.roles.highest.position > role.position) {
           await member.roles.add(role, 'Auto-Role on join').catch(() => {});
         }
+      }
+    }
+
+    // 2. Verification Gate (for non-bot members)
+    const v = gs?.verification;
+    if (v?.enabled && !member.user.bot) {
+      let autoPass = false;
+      if (v.type === 'allowlist' && (v.allowlist || []).includes(member.id)) {
+        autoPass = true;
+      } else if (v.type === 'adaptive' && !evaluateAdaptiveRisk(member, v.adaptive?.strictness || 'medium')) {
+        autoPass = true;
+      }
+
+      if (autoPass) {
+        await completeVerification(member).catch(() => {});
+      } else if (v.unverifiedRoleId) {
+        const unvRole = member.guild.roles.cache.get(v.unverifiedRoleId);
+        if (unvRole) await member.roles.add(unvRole, 'Verification required').catch(() => {});
       }
     }
 
