@@ -1,12 +1,13 @@
 const GuildSettings = require('../models/GuildSettings');
+const config = require('../config');
 
 const brandingCache = new Map();
 
 const DEFAULT_BRANDING = {
-  logoUrl: null,
-  bannerUrl: null,
-  accentColor: '#5865F2',
-  footerText: 'F.R.I.D.A.Y',
+  logoUrl: config.branding.logoUrl || null,
+  bannerUrl: config.branding.bannerUrl || null,
+  accentColor: `#${Number(config.branding.accentColor ?? 0x5865F2).toString(16).padStart(6, '0')}`,
+  footerText: config.branding.footerText || config.branding.name || 'F.R.I.D.A.Y',
 };
 
 async function getGuildBranding(guildId) {

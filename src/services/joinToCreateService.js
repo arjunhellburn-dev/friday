@@ -9,31 +9,32 @@ const GuildSettings = require('../models/GuildSettings');
 const TempVoiceChannel = require('../models/TempVoiceChannel');
 const { getGuildBranding } = require('./brandingService');
 const { buildV2Card } = require('../utils/v2ComponentBuilder');
+const config = require('../config');
 
 const BUTTON_GRID = [
   [
-    { id: 'lock',     label: 'Lock',     emoji: '🔒' },
-    { id: 'unlock',   label: 'Unlock',   emoji: '🔓' },
-    { id: 'hide',     label: 'Hide',     emoji: '🙈' },
-    { id: 'unhide',   label: 'Unhide',   emoji: '👁️' },
+    { id: 'lock',     label: 'Lock',     emoji: config.emoji.vcLock },
+    { id: 'unlock',   label: 'Unlock',   emoji: config.emoji.vcUnlock },
+    { id: 'hide',     label: 'Hide',     emoji: config.emoji.vcHide },
+    { id: 'unhide',   label: 'Unhide',   emoji: config.emoji.vcUnhide },
   ],
   [
-    { id: 'limit',    label: 'Limit',    emoji: '👥' },
-    { id: 'invite',   label: 'Invite',   emoji: '📩' },
-    { id: 'ban',      label: 'Ban',      emoji: '🚫' },
-    { id: 'permit',   label: 'Permit',   emoji: '✅' },
+    { id: 'limit',    label: 'Limit',    emoji: config.emoji.vcLimit },
+    { id: 'invite',   label: 'Invite',   emoji: config.emoji.vcInvite },
+    { id: 'ban',      label: 'Ban',      emoji: config.emoji.vcBan },
+    { id: 'permit',   label: 'Permit',   emoji: config.emoji.vcPermit },
   ],
   [
-    { id: 'rename',   label: 'Rename',   emoji: '✏️' },
-    { id: 'bitrate',  label: 'Bitrate',  emoji: '🎧' },
-    { id: 'region',   label: 'Region',   emoji: '🌐' },
-    { id: 'template', label: 'Template', emoji: '📑' },
+    { id: 'rename',   label: 'Rename',   emoji: config.emoji.vcRename },
+    { id: 'bitrate',  label: 'Bitrate',  emoji: config.emoji.vcBitrate },
+    { id: 'region',   label: 'Region',   emoji: config.emoji.vcRegion },
+    { id: 'template', label: 'Template', emoji: config.emoji.vcTemplate },
   ],
   [
-    { id: 'chat',     label: 'Chat',     emoji: '💬' },
-    { id: 'waiting',  label: 'Waiting',  emoji: '⏳' },
-    { id: 'claim',    label: 'Claim',    emoji: '👑' },
-    { id: 'transfer', label: 'Transfer', emoji: '🔄' },
+    { id: 'chat',     label: 'Chat',     emoji: config.emoji.vcChat },
+    { id: 'waiting',  label: 'Waiting',  emoji: config.emoji.vcWaiting },
+    { id: 'claim',    label: 'Claim',    emoji: config.emoji.vcClaim },
+    { id: 'transfer', label: 'Transfer', emoji: config.emoji.vcTransfer },
   ],
 ];
 

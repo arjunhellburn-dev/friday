@@ -19,6 +19,7 @@
 // ─────────────────────────────────────────────────────────────
 
 const { EmbedBuilder } = require('discord.js');
+const config = require('../config');
 
 // ── Colour palette ────────────────────────────────────────────
 // Using Discord's brand palette as a base keeps embeds feeling
@@ -37,23 +38,23 @@ const COLORS = {
 // platforms.  Custom server emojis would require the bot to be
 // in the guild that hosts them, which breaks portability.
 const EMOJI = {
-  BAN:     '🔨',
-  KICK:    '👢',
-  MUTE:    '🔇',
-  UNMUTE:  '🔊',
-  UNBAN:   '✅',
-  WARN:    '⚠️',
-  CLEAR:   '🗑️',
-  LOCK:    '🔒',
-  UNLOCK:  '🔓',
-  LOG:     '📋',
-  ERROR:   '❌',
-  SUCCESS: '✅',
-  INFO:    'ℹ️',
-  CASE:    '📁',
-  CLOCK:   '⏰',
-  USER:    '👤',
-  MOD:     '🛡️',
+  BAN:     config.emoji.ban,
+  KICK:    config.emoji.kick,
+  MUTE:    config.emoji.mute,
+  UNMUTE:  config.emoji.unmute,
+  UNBAN:   config.emoji.unban,
+  WARN:    config.emoji.warn,
+  CLEAR:   config.emoji.clear,
+  LOCK:    config.emoji.lock,
+  UNLOCK:  config.emoji.unlock,
+  LOG:     config.emoji.log,
+  ERROR:   config.emoji.error,
+  SUCCESS: config.emoji.success,
+  INFO:    config.emoji.info,
+  CASE:    config.emoji.case,
+  CLOCK:   config.emoji.clock,
+  USER:    config.emoji.user,
+  MOD:     config.emoji.mod,
 };
 
 // ── Internal base builder ─────────────────────────────────────

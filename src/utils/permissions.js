@@ -18,6 +18,7 @@
 
 const { PermissionFlagsBits } = require('discord.js');
 const GuildSettings = require('../models/GuildSettings');
+const config = require('../config');
 
 /**
  * Checks whether a GuildMember is authorised to perform
@@ -150,12 +151,12 @@ function botHasPermission(guild, permission) {
 async function isDeveloper(user, client) {
   if (!user) return false;
 
-  const envIds = (process.env.DEVELOPER_IDS || '')
+  const envIds = (process.env.DEVELOPER_IDS || process.env.DEV_USER_IDS || '')
     .split(',')
     .map(id => id.trim())
     .filter(Boolean);
 
-  if (envIds.includes(user.id)) return true;
+  if (config.devUserIds?.includes(user.id) || envIds.includes(user.id)) return true;
 
   if (client?.application) {
     if (!client.application.owner) {

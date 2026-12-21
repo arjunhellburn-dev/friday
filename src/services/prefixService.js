@@ -1,6 +1,7 @@
 const GuildSettings = require('../models/GuildSettings');
+const config = require('../config');
 
-const DEFAULT_PREFIX = '!';
+const DEFAULT_PREFIX = config.defaultPrefix || '!';
 const prefixCache = new Map();
 
 async function getPrefix(guildId) {

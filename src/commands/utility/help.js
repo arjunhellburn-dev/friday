@@ -10,16 +10,17 @@ const { getPrefix } = require('../../services/prefixService');
 const { isDeveloper } = require('../../utils/permissions');
 const { parseAccentColor } = require('../../utils/v2ComponentBuilder');
 const { errorEmbed } = require('../../utils/embedBuilder');
+const config = require('../../config');
 
 const CATEGORY_META = {
-  overview:   { label: 'Overview',              emoji: '🏠', description: 'Bot summary, prefix info, and category guide' },
-  economy:    { label: 'Economy',               emoji: '💰', description: 'Profile, cash, daily, transfer, coinflip, slots & rules' },
-  community:  { label: 'Community Management',  emoji: '🎉', description: 'Tickets, roles, invites, polls, giveaways, welcome & branding' },
-  moderation: { label: 'Moderation',            emoji: '🛡️', description: 'Ban, kick, mute, warn, clear, lock, antinuke & antispam' },
-  protection: { label: 'Protection',            emoji: '🔒', description: 'Anti-link and server protection filters' },
-  roles:      { label: 'Role Config',           emoji: '🎭', description: 'Configure staff/VIP/friend/guest/girl shorthand roles' },
-  utility:    { label: 'Extras & Utilities',    emoji: '🧰', description: 'Help, clone, chatcount, reminder, server, games & aliases' },
-  developer:  { label: 'Developer & Owner',     emoji: '🛠️', description: 'Bot maintenance, reload, broadcast, premium & diagnostics' },
+  overview:   { label: 'Overview',              emoji: config.emoji.catOverview,   description: 'Bot summary, prefix info, and category guide' },
+  economy:    { label: 'Economy',               emoji: config.emoji.catEconomy,    description: 'Profile, cash, daily, transfer, coinflip, slots & rules' },
+  community:  { label: 'Community Management',  emoji: config.emoji.catCommunity,  description: 'Tickets, roles, invites, polls, giveaways, welcome & branding' },
+  moderation: { label: 'Moderation',            emoji: config.emoji.catModeration, description: 'Ban, kick, mute, warn, clear, lock, antinuke & antispam' },
+  protection: { label: 'Protection',            emoji: config.emoji.catProtection, description: 'Anti-link and server protection filters' },
+  roles:      { label: 'Role Config',           emoji: config.emoji.catRoles,      description: 'Configure staff/VIP/friend/guest/girl shorthand roles' },
+  utility:    { label: 'Extras & Utilities',    emoji: config.emoji.catUtility,    description: 'Help, clone, chatcount, reminder, server, games & aliases' },
+  developer:  { label: 'Developer & Owner',     emoji: config.emoji.catDeveloper,  description: 'Bot maintenance, reload, broadcast, premium & diagnostics' },
 };
 
 function getCommandsByCategory(client, includeDev) {

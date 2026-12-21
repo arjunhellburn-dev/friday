@@ -1,6 +1,7 @@
 const EconomyProfile = require('../models/EconomyProfile');
+const config = require('../config');
 
-const CURRENCY_EMOJI = '🪙';
+const CURRENCY_EMOJI = config.emoji.coin;
 const CURRENCY_NAME = 'Coins';
 const DAILY_BASE = 250;
 const DAILY_STREAK_BONUS = 50;
