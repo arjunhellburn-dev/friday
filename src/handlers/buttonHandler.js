@@ -161,28 +161,100 @@ async function handleButton(interaction, client) {
   // ── TICKET buttons ────────────────────────────────────────
   if (action === 'ticket') {
     const sub = parts[2];
+    const GuildSettings = require('../models/GuildSettings');
+    const Ticket = require('../models/Ticket');
+
     if (sub === 'create') {
+      const gs = await GuildSettings.forGuild(guild.id);
+      if (gs.tickets?.requireModal !== false) {
+        const modal = new ModalBuilder()
+          .setCustomId('friday_ticketmodal_General Support')
+          .setTitle('Open a Support Ticket')
+          .addComponents(
+            new ActionRowBuilder().addComponents(
+              new TextInputBuilder()
+                .setCustomId('ticket_topic')
+                .setLabel('Briefly describe your issue or request')
+                .setStyle(TextInputStyle.Paragraph)
+                .setMinLength(3)
+                .setMaxLength(500)
+                .setRequired(true)
+            )
+          );
+        return interaction.showModal(modal);
+      }
       await interaction.deferReply({ ephemeral: true });
       const res = await ticketService.createTicket(guild, user);
-      if (res.error) {
-        return interaction.editReply({ embeds: [errorEmbed('Ticket Error', res.error)] });
-      }
+      if (res.error) return interaction.editReply({ embeds: [errorEmbed('Ticket Error', res.error)] });
       return interaction.editReply({ embeds: [successEmbed('Ticket Created', `Your ticket has been opened: <#${res.channel.id}>.`)] });
     }
+
     if (sub === 'claim') {
       const res = await ticketService.claimTicket(interaction.channel, user);
-      if (res.error) {
-        return interaction.reply({ embeds: [errorEmbed('Cannot Claim', res.error)], ephemeral: true });
-      }
+      if (res.error) return interaction.reply({ embeds: [errorEmbed('Cannot Claim', res.error)], ephemeral: true });
+      await interaction.message.edit(ticketService.buildTicketControlCard(res.ticket, guild)).catch(() => {});
       return interaction.reply({ embeds: [successEmbed('Ticket Claimed', `This ticket has been claimed by <@${user.id}>.`)] });
     }
+
+    if (sub === 'unclaim') {
+      const res = await ticketService.unclaimTicket(interaction.channel, user);
+      if (res.error) return interaction.reply({ embeds: [errorEmbed('Cannot Unclaim', res.error)], ephemeral: true });
+      await interaction.message.edit(ticketService.buildTicketControlCard(res.ticket, guild)).catch(() => {});
+      return interaction.reply({ embeds: [infoEmbed('Ticket Unclaimed', `<@${user.id}> released this ticket.`)] });
+    }
+
     if (sub === 'close') {
-      await interaction.reply({ embeds: [infoEmbed('Closing Ticket', 'Generating transcript and closing this ticket in a few seconds…')] });
-      const res = await ticketService.closeTicket(interaction.channel, user);
-      if (res.error) {
-        return interaction.followUp({ embeds: [errorEmbed('Error', res.error)], ephemeral: true });
-      }
+      await interaction.deferReply({ ephemeral: true });
+      const res = await ticketService.archiveTicket(interaction.channel, user);
+      if (res.error) return interaction.editReply({ embeds: [errorEmbed('Error', res.error)] });
+      return interaction.editReply({ embeds: [successEmbed('Ticket Archived', 'Ticket locked and archived.')] });
+    }
+
+    if (sub === 'reopen') {
+      const res = await ticketService.reopenTicket(interaction.channel, user);
+      if (res.error) return interaction.reply({ embeds: [errorEmbed('Error', res.error)], ephemeral: true });
+      return interaction.reply({ embeds: [successEmbed('Ticket Reopened', 'Ticket access restored.')], ephemeral: true });
+    }
+
+    if (sub === 'delete') {
+      await interaction.reply({ embeds: [infoEmbed('Deleting Ticket', 'Generating HTML transcript and deleting channel in 4 seconds…')] });
+      const res = await ticketService.deleteTicket(interaction.channel, user);
+      if (res.error) return interaction.followUp({ embeds: [errorEmbed('Error', res.error)], ephemeral: true });
       return;
+    }
+
+    if (sub === 'transcript') {
+      await interaction.deferReply();
+      const ticket = await Ticket.findOne({ channelId: interaction.channelId });
+      if (!ticket) return interaction.editReply({ embeds: [errorEmbed('Error', 'Not a ticket channel.')] });
+      const file = await ticketService.generateHtmlTranscript(interaction.channel, ticket);
+      return interaction.editReply({
+        embeds: [successEmbed('📄 HTML Transcript Generated', 'Download the attached `.html` file to view the full conversation.')],
+        files: [file],
+      });
+    }
+
+    if (sub === 'users') {
+      const userMenu = new UserSelectMenuBuilder()
+        .setCustomId(`friday_ticketusers_${interaction.channelId}`)
+        .setPlaceholder('Select a user to add or remove from this ticket…')
+        .setMinValues(1)
+        .setMaxValues(1);
+      return interaction.reply({
+        embeds: [infoEmbed('👤 Manage Ticket Users', 'Select a member below to toggle their access to this ticket:')],
+        components: [new ActionRowBuilder().addComponents(userMenu)],
+        ephemeral: true,
+      });
+    }
+
+    if (sub === 'rate') {
+      const score = Number.parseInt(parts[3], 10);
+      const ticketId = parts[4];
+      await Ticket.findByIdAndUpdate(ticketId, { $set: { rating: score } }).catch(() => {});
+      return interaction.update({
+        embeds: [successEmbed('Thank You!', `You rated our support **${score} ⭐**. We appreciate your feedback!`)],
+        components: [],
+      });
     }
   }
 

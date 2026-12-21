@@ -22,6 +22,7 @@ const ms                          = require('ms');
 const { errorEmbed, successEmbed, confirmationEmbed } = require('../utils/embedBuilder');
 const { buildConfirmationComponents }  = require('../utils/componentBuilder');
 const { TempVoiceChannel }             = require('../services/joinToCreateService');
+const ticketService                    = require('../services/ticketService');
 
 async function handleModal(interaction, client) {
   const { customId } = interaction;
@@ -30,6 +31,16 @@ async function handleModal(interaction, client) {
   const parts = customId.split('_');
   const action = parts[1];
   const pendingKey = parts[2];
+
+  // ── Ticket Intake Modal ───────────────────────────────────
+  if (action === 'ticketmodal') {
+    await interaction.deferReply({ ephemeral: true });
+    const categoryName = parts.slice(2).join('_') || 'General Support';
+    const topic = interaction.fields.getTextInputValue('ticket_topic').trim();
+    const res = await ticketService.createTicket(interaction.guild, interaction.user, topic, categoryName);
+    if (res.error) return interaction.editReply({ embeds: [errorEmbed('Ticket Error', res.error)] });
+    return interaction.editReply({ embeds: [successEmbed('Ticket Created', `Your ticket has been opened: <#${res.channel.id}>.`)] });
+  }
 
   // ── Join-to-Create VC Modals ──────────────────────────────
   if (action === 'jtcmodal') {

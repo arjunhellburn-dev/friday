@@ -108,6 +108,19 @@ const GuildSettingsSchema = new Schema(
       supportRoleId:  { type: String,  default: null },
       panelChannelId: { type: String,  default: null },
       ticketCount:    { type: Number,  default: 0 },
+      maxOpenPerUser: { type: Number,  default: 1 },
+      dmTranscript:   { type: Boolean, default: true },
+      requireModal:   { type: Boolean, default: true },
+      categories:     {
+        type: [{
+          name:          { type: String, required: true },
+          emoji:         { type: String, default: '🎫' },
+          description:   { type: String, default: 'Open a ticket in this category' },
+          supportRoleId: { type: String, default: null },
+          categoryId:    { type: String, default: null },
+        }],
+        default: [],
+      },
     },
 
     autoRole: {

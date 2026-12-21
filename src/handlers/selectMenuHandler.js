@@ -14,10 +14,18 @@
 //    friday_duration_<pendingKey>  ← moderator chose a duration preset
 // ─────────────────────────────────────────────────────────────
 
+const {
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  ActionRowBuilder,
+} = require('discord.js');
 const { infoEmbed, errorEmbed, successEmbed, confirmationEmbed } = require('../utils/embedBuilder');
 const { buildConfirmationComponents }              = require('../utils/componentBuilder');
 const { RoleMenu, toggleRoleForMember }            = require('../services/rolePanelService');
 const { TempVoiceChannel }                         = require('../services/joinToCreateService');
+const GuildSettings                                = require('../models/GuildSettings');
+const ticketService                                = require('../services/ticketService');
 
 async function handleSelectMenu(interaction, client) {
   const { customId } = interaction;
@@ -26,6 +34,34 @@ async function handleSelectMenu(interaction, client) {
   const parts = customId.split('_');
   const action = parts[1];
   const pendingKey = parts[2];
+
+  // ── Ticket Category Dropdown ──────────────────────────────
+  if (action === 'ticketcat') {
+    const categoryName = interaction.values[0];
+    const gs = await GuildSettings.forGuild(interaction.guildId);
+    if (gs.tickets?.requireModal !== false) {
+      const modal = new ModalBuilder()
+        .setCustomId(`friday_ticketmodal_${categoryName.slice(0, 60)}`)
+        .setTitle(`Ticket: ${categoryName.slice(0, 35)}`)
+        .addComponents(
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder()
+              .setCustomId('ticket_topic')
+              .setLabel('Briefly describe your issue or request')
+              .setStyle(TextInputStyle.Paragraph)
+              .setMinLength(3)
+              .setMaxLength(500)
+              .setRequired(true)
+          )
+        );
+      return interaction.showModal(modal);
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+    const res = await ticketService.createTicket(interaction.guild, interaction.user, categoryName, categoryName);
+    if (res.error) return interaction.editReply({ embeds: [errorEmbed('Ticket Error', res.error)] });
+    return interaction.editReply({ embeds: [successEmbed('Ticket Created', `Your ticket has been opened: <#${res.channel.id}>.`)] });
+  }
 
   // ── Help Category Dropdown ────────────────────────────────
   if (action === 'help') {
@@ -156,6 +192,23 @@ async function handleSelectMenu(interaction, client) {
 
 async function handleUserSelectMenu(interaction) {
   const { customId, guild } = interaction;
+
+  // Ticket user toggle
+  if (customId.startsWith('friday_ticketusers_')) {
+    const channelId = customId.split('_')[2];
+    const targetId = interaction.values[0];
+    const ch = guild.channels.cache.get(channelId);
+    if (!ch) return interaction.reply({ embeds: [errorEmbed('Not Found', 'Ticket channel not found.')], ephemeral: true });
+
+    const existing = ch.permissionOverwrites.cache.get(targetId);
+    if (existing?.allow?.has('ViewChannel')) {
+      await ch.permissionOverwrites.delete(targetId);
+      return interaction.update({ embeds: [successEmbed('User Removed', `Removed <@${targetId}> from this ticket.`)], components: [] });
+    }
+    await ch.permissionOverwrites.edit(targetId, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });
+    return interaction.update({ embeds: [successEmbed('User Added', `Added <@${targetId}> to this ticket.`)], components: [] });
+  }
+
   if (!customId.startsWith('friday_jtcuser_')) return;
 
   const parts = customId.split('_');
