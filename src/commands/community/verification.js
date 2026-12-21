@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const GuildSettings = require('../../models/GuildSettings');
 const verificationService = require('../../services/verificationService');
+const { requirePremium } = require('../../services/premiumService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 module.exports = {
@@ -194,6 +195,10 @@ module.exports = {
     const gs = await GuildSettings.forGuild(interaction.guildId);
 
     // ── Subcommand Groups ─────────────────────────────────────
+    if (group) {
+      if (!(await requirePremium(interaction, 'advancedVerification', 'Advanced Verification Customization'))) return;
+    }
+
     if (group === 'captcha') {
       if (sub === 'color') {
         const hex = interaction.options.getString('hex').trim();
@@ -335,6 +340,10 @@ module.exports = {
 
     if (sub === 'type') {
       const mode = interaction.options.getString('mode');
+      const premiumModes = new Set(['adaptive', 'webcheck', 'passcode', 'allowlist']);
+      if (premiumModes.has(mode) && !(await requirePremium(interaction, 'advancedVerification', `Verification Mode: ${mode}`))) {
+        return;
+      }
       await GuildSettings.updateOne({ guildId: interaction.guildId }, { $set: { 'verification.type': mode } });
       return interaction.reply({ embeds: [successEmbed('Verification Type Updated', `Verification mode set to **${mode}**.`)], ephemeral: true });
     }

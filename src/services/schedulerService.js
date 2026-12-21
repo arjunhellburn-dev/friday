@@ -4,6 +4,7 @@ const Poll = require('../models/Poll');
 const Birthday = require('../models/Birthday');
 const Reminder = require('../models/Reminder');
 const StaffRecord = require('../models/StaffRecord');
+const AutoPurge = require('../models/AutoPurge');
 const GuildSettings = require('../models/GuildSettings');
 const { endGiveaway } = require('./giveawayService');
 const { closePoll } = require('./pollService');
@@ -135,6 +136,30 @@ async function processExpiredLOAs(client) {
   }
 }
 
+async function processAutoPurges(client) {
+  const jobs = await AutoPurge.find({ enabled: true });
+  const now = Date.now();
+  const maxAgeMs = 14 * 24 * 60 * 60 * 1000;
+
+  for (const job of jobs) {
+    if (now - new Date(job.lastRunAt).getTime() < job.intervalMs) continue;
+    job.lastRunAt = new Date(now);
+    await job.save().catch(() => {});
+
+    const guild = client.guilds.cache.get(job.guildId);
+    const channel = guild?.channels.cache.get(job.channelId);
+    if (!channel?.isTextBased()) continue;
+
+    const fetched = await channel.messages.fetch({ limit: 100 }).catch(() => null);
+    if (!fetched) continue;
+
+    const deletable = fetched.filter(m => !m.pinned && (now - m.createdTimestamp) < maxAgeMs);
+    if (deletable.size > 0) {
+      await channel.bulkDelete(deletable, true).catch(() => {});
+    }
+  }
+}
+
 function start(client) {
   if (intervalHandle) return;
   client.schedulerRunning = true;
@@ -145,6 +170,7 @@ function start(client) {
     await processExpiredPolls(client).catch(() => {});
     await processDueReminders(client).catch(() => {});
     await processExpiredLOAs(client).catch(() => {});
+    await processAutoPurges(client).catch(() => {});
     await processBirthdays(client).catch(() => {});
   };
 

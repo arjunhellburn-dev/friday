@@ -36,6 +36,11 @@ const config = {
     customPrefix:            true,
     unlimitedEmbedTemplates: true,
     dailyMultiplier:         true,
+    advancedVerification:    true,
+    advancedStaff:           true,
+    serverBackups:           true,
+    autoPurge:               true,
+    stickyMessages:          true,
     advancedJTC:             false,
   },
 

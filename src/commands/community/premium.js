@@ -60,6 +60,11 @@ module.exports = {
         `• Tickets (1 category), Welcome Cards, Poll, Giveaway, Starboard, Birthdays\n` +
         `• Up to 2 Role Panels, 1 Auto-Role, 2 Embed Templates, Economy & Games\n\n` +
         `**${gem} Premium Unlocks:**\n` +
+        `• 💾 **Server Backups & Restore** (\`/backup\` — Wick-style role & channel snapshots)\n` +
+        `• 🧹 **Scheduled Auto-Purge** (\`/autopurge\` — Dyno-style automatic channel cleanup)\n` +
+        `• 📌 **Sticky Messages** (\`/sticky\` — always-at-bottom Components V2 notices)\n` +
+        `• 🛡️ **Advanced Verification** (\`/verification\` — Adaptive, WebCheck VPN/Alts, Passcode, Allowlist & custom Captcha)\n` +
+        `• 👥 **Staff HR Suite** (\`/staffmanage loa\`, \`note\`, \`strike\`)\n` +
         `• 🎨 **Custom Server Branding** (\`/branding logo\`, \`banner\`, \`color\`, \`footer\`)\n` +
         `• 🎫 **Advanced Ticketing** (up to 10 categories, priority levels, on-demand HTML transcripts)\n` +
         `• 🎭 **Unlimited Role Panels & Auto-Roles** (human + bot auto-roles)\n` +

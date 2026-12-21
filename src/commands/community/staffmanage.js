@@ -9,6 +9,7 @@ const {
   getMemberStaffTier,
   getOrCreateStaffRecord,
 } = require('../../services/staffService');
+const { requirePremium } = require('../../services/premiumService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 module.exports = {
@@ -90,6 +91,7 @@ module.exports = {
     }
 
     if (sub === 'loa') {
+      if (!(await requirePremium(interaction, 'advancedStaff', 'Staff HR Tools (LOA)'))) return;
       const raw = interaction.options.getString('duration').trim().toLowerCase();
       const reason = interaction.options.getString('reason') || 'Personal leave';
       const rec = await getOrCreateStaffRecord(interaction.guildId, interaction.user.id);
@@ -154,6 +156,7 @@ module.exports = {
     }
 
     if (sub === 'note') {
+      if (!(await requirePremium(interaction, 'advancedStaff', 'Staff HR Tools (Notes)'))) return;
       const text = interaction.options.getString('text');
       const rec = await getOrCreateStaffRecord(interaction.guildId, targetUser.id);
       rec.notes.push({ content: text, by: interaction.user.id });
@@ -163,6 +166,7 @@ module.exports = {
     }
 
     if (sub === 'strike') {
+      if (!(await requirePremium(interaction, 'advancedStaff', 'Staff HR Tools (Strikes)'))) return;
       const reason = interaction.options.getString('reason');
       const rec = await getOrCreateStaffRecord(interaction.guildId, targetUser.id);
       rec.strikes.push({ reason, by: interaction.user.id });

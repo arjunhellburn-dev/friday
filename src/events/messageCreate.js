@@ -25,6 +25,36 @@ const chatBotService       = require('../services/chatBotService');
 const guessGameService     = require('../services/guessGameService');
 const ChatCount            = require('../models/ChatCount');
 const GuildSettings        = require('../models/GuildSettings');
+const StickyMessage        = require('../models/StickyMessage');
+const { buildV2Card }      = require('../utils/v2ComponentBuilder');
+
+const stickyCooldowns = new Map();
+
+async function handleStickyMessage(message) {
+  const sticky = await StickyMessage.findOne({ channelId: message.channel.id, enabled: true });
+  if (!sticky) return;
+
+  const now = Date.now();
+  const lastAt = stickyCooldowns.get(message.channel.id) || 0;
+  if (now - lastAt < 10_000) return; // 10s debounce
+  stickyCooldowns.set(message.channel.id, now);
+
+  if (sticky.lastMessageId) {
+    const oldMsg = await message.channel.messages.fetch(sticky.lastMessageId).catch(() => null);
+    if (oldMsg) await oldMsg.delete().catch(() => {});
+  }
+
+  const sent = await message.channel.send(buildV2Card({
+    title: sticky.title || '📌 Sticky Note',
+    body: sticky.content,
+    footerText: 'F.R.I.D.A.Y  •  Sticky Message',
+  })).catch(() => null);
+
+  if (sent) {
+    sticky.lastMessageId = sent.id;
+    await sticky.save().catch(() => {});
+  }
+}
 
 async function trackChatCount(message) {
   const gs = await GuildSettings.findOne({ guildId: message.guild.id }).select('chatCountEnabled').lean().catch(() => null);
@@ -57,6 +87,7 @@ module.exports = {
       trackChatCount(message),
       guessGameService.handleGuessMessage(message),
       chatBotService.handleMessage(message),
+      handleStickyMessage(message),
     ]);
   },
 };
