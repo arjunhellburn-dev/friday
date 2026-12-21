@@ -46,7 +46,7 @@ const config = {
     // General & Status
     success:  '✅',
     error:    '❌',
-    warning:  '⚠️',
+    warning:  '<:friday_warn:1584469853690003476>',
     info:     'ℹ️',
     loading:  '⏳',
     ping:     '📡',
@@ -58,16 +58,18 @@ const config = {
     user:     '👤',
     mod:      '🛡️',
 
-    // Moderation
-    ban:      '🔨',
+    // Moderation & Protection
+    ban:      '<:friday_ban:1584469857712341053>',
     kick:     '👢',
     mute:     '🔇',
     unmute:   '🔊',
-    unban:    '✅',
-    warn:     '⚠️',
+    unban:    '<:friday_unban:1584469849554423828>',
+    warn:     '<:friday_warn:1584469853690003476>',
     clear:    '🗑️',
     lock:     '🔒',
     unlock:   '🔓',
+    antiLink: '<:friday_antilink:1584469845444001882>',
+    antiNuke: '<:friday_antinuke:1584469864255594536>',
 
     // Community & Utilities
     ticket:      '🎫',
@@ -99,7 +101,7 @@ const config = {
     vcUnhide:   '👁️',
     vcLimit:    '👥',
     vcInvite:   '📩',
-    vcBan:      '🚫',
+    vcBan:      '<:friday_ban:1584469857712341053>',
     vcPermit:   '✅',
     vcRename:   '✏️',
     vcBitrate:  '🎧',
@@ -114,8 +116,8 @@ const config = {
     catOverview:   '🏠',
     catEconomy:    '💰',
     catCommunity:  '🎉',
-    catModeration: '🛡️',
-    catProtection: '🔒',
+    catModeration: '<:friday_ban:1584469857712341053>',
+    catProtection: '<:friday_antilink:1584469845444001882>',
     catRoles:      '🎭',
     catUtility:    '🧰',
     catDeveloper:  '🛠️',
