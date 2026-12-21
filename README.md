@@ -293,7 +293,7 @@ Set the same variables from `.env.example` in your platform's environment dashbo
 
 ## 📄 Licence
 
-MIT — do whatever you want, but please don't remove the attribution if you redistribute it.
+[MIT](./LICENSE) — **Club DevX Development** (Founder: Arjun Hellburn • Main Dev: Elvrekh Rainveil • Co-Devs: Arjun Hellburn, HellFire Black • Copyright Plan & Ideology: Elvrekh Rainveil). Do whatever you want, but please don't remove the attribution if you redistribute it.
 
 ---
 
