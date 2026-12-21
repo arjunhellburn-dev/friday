@@ -11,6 +11,7 @@ const GuildSettings = require('../../models/GuildSettings');
 const Ticket = require('../../models/Ticket');
 const ticketService = require('../../services/ticketService');
 const { COLORS, successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -125,7 +126,7 @@ module.exports = {
           .setStyle(ButtonStyle.Primary)
       );
 
-      await channel.send({ embeds: [embed], components: [row] });
+      await channel.send(toV2MessagePayload({ embeds: [embed], components: [row] }));
       return interaction.reply({ embeds: [successEmbed('Panel Sent', `Ticket panel posted in ${channel}.`)], ephemeral: true });
     }
 

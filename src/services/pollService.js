@@ -1,6 +1,7 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const Poll = require('../models/Poll');
 const { COLORS } = require('../utils/embedBuilder');
+const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
 
 function buildPollEmbed(poll) {
   const totalVotes = poll.options.reduce((sum, opt) => sum + opt.votes.length, 0);
@@ -56,7 +57,7 @@ async function closePoll(poll, client) {
   if (channel?.isTextBased()) {
     const msg = await channel.messages.fetch(poll.messageId).catch(() => null);
     if (msg) {
-      await msg.edit({ embeds: [buildPollEmbed(poll)], components: [] }).catch(() => {});
+      await msg.edit(toV2MessagePayload({ embeds: [buildPollEmbed(poll)], components: [] })).catch(() => {});
     }
   }
   return poll;

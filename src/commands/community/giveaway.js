@@ -8,6 +8,7 @@ const {
   endGiveaway,
 } = require('../../services/giveawayService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -66,10 +67,10 @@ module.exports = {
         endsAt,
       });
 
-      const msg = await channel.send({
+      const msg = await channel.send(toV2MessagePayload({
         embeds: [buildGiveawayEmbed(giveaway)],
         components: buildGiveawayButtons(giveaway),
-      });
+      }));
 
       giveaway.messageId = msg.id;
       await giveaway.save();

@@ -2,6 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const ms = require('ms');
 const { Poll, buildPollEmbed, buildPollButtons, closePoll } = require('../../services/pollService');
 const { successEmbed, errorEmbed } = require('../../utils/embedBuilder');
+const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -67,10 +68,10 @@ module.exports = {
         createdAt: new Date(),
       };
 
-      const msg = await interaction.channel.send({
+      const msg = await interaction.channel.send(toV2MessagePayload({
         embeds: [buildPollEmbed(draft)],
         components: buildPollButtons(draft),
-      });
+      }));
 
       await Poll.create({ ...draft, messageId: msg.id });
 

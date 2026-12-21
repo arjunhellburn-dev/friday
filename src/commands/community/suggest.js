@@ -6,6 +6,7 @@ const {
   buildSuggestionButtons,
 } = require('../../services/suggestionService');
 const { successEmbed, errorEmbed } = require('../../utils/embedBuilder');
+const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -95,10 +96,10 @@ module.exports = {
         createdAt: new Date(),
       };
 
-      const msg = await channel.send({
+      const msg = await channel.send(toV2MessagePayload({
         embeds: [buildSuggestionEmbed(draft, interaction.user)],
         components: buildSuggestionButtons(draft),
-      });
+      }));
 
       await Suggestion.create({ ...draft, messageId: msg.id });
 
@@ -131,10 +132,10 @@ module.exports = {
     const msg = ch ? await ch.messages.fetch(suggestion.messageId).catch(() => null) : null;
     if (msg) {
       const author = await client.users.fetch(suggestion.authorId).catch(() => null);
-      await msg.edit({
+      await msg.edit(toV2MessagePayload({
         embeds: [buildSuggestionEmbed(suggestion, author)],
         components: buildSuggestionButtons(suggestion),
-      }).catch(() => {});
+      })).catch(() => {});
     }
 
     return interaction.reply({

@@ -1,7 +1,6 @@
 const {
   ChannelType,
   PermissionFlagsBits,
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -9,7 +8,7 @@ const {
 const GuildSettings = require('../models/GuildSettings');
 const TempVoiceChannel = require('../models/TempVoiceChannel');
 const { getGuildBranding } = require('./brandingService');
-const { parseAccentColor } = require('../utils/v2ComponentBuilder');
+const { buildV2Card } = require('../utils/v2ComponentBuilder');
 
 const BUTTON_GRID = [
   [
@@ -40,23 +39,9 @@ const BUTTON_GRID = [
 
 async function buildControlPanel(channelId = null, ownerId = null, guild = null) {
   const branding = guild ? await getGuildBranding(guild.id).catch(() => null) : null;
-  const color = parseAccentColor(branding?.accentColor || '#9B59B6');
-  const iconURL = branding?.logoUrl || guild?.iconURL({ size: 128 }) || undefined;
+  const iconURL = branding?.logoUrl || guild?.iconURL({ size: 128 }) || null;
 
-  const embed = new EmbedBuilder()
-    .setColor(color)
-    .setAuthor({
-      name: 'F.R.I.D.A.Y Interface',
-      iconURL,
-    })
-    .setDescription(
-      'You can use this interface to manage your voice channel.\n' +
-      'You can also use `/jointocreate` slash commands!' +
-      (ownerId ? `\n\n**Owner:** <@${ownerId}>` : '')
-    )
-    .setFooter({ text: 'Use the buttons below to manage your voice channel' });
-
-  const components = BUTTON_GRID.map(rowItems => {
+  const actionRows = BUTTON_GRID.map(rowItems => {
     const row = new ActionRowBuilder();
     for (const item of rowItems) {
       const customId = channelId
@@ -73,7 +58,17 @@ async function buildControlPanel(channelId = null, ownerId = null, guild = null)
     return row;
   });
 
-  return { embeds: [embed], components };
+  return buildV2Card({
+    accentColor: null, // Transparent/frameless premium look
+    title: 'F.R.I.D.A.Y Interface',
+    body:
+      'Use this interface to manage your voice channel.\n' +
+      'You can also use `/jointocreate` slash commands.' +
+      (ownerId ? `\n\n**Owner:** <@${ownerId}>` : ''),
+    thumbnailUrl: iconURL,
+    footerText: 'Use the buttons below to manage your voice channel',
+    actionRows,
+  });
 }
 
 /**

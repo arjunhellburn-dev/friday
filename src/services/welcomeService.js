@@ -26,39 +26,22 @@ async function buildWelcomePayload(member, inviterId = null, guildArg = null) {
     { member, guild, inviterId }
   );
 
-  const accentColor = cfg.color || branding.accentColor || '#5865F2';
   const thumbnailUrl = cfg.showThumbnail !== false
     ? member.user.displayAvatarURL({ size: 256 })
     : (branding.logoUrl || guild.iconURL({ size: 256 }) || null);
   const bannerUrl = cfg.bannerUrl || branding.bannerUrl || null;
   const footerText = branding.footerText || `${guild.name} • Welcome System`;
 
-  if (cfg.useV2 === true) {
-    return buildV2Card({
-      accentColor,
-      title,
-      body: description,
-      thumbnailUrl,
-      bannerUrl,
-      footerText,
-    });
-  }
-
-  const embed = new EmbedBuilder()
-    .setColor(parseAccentColor(accentColor))
-    .setTitle(title)
-    .setDescription(description)
-    .setFooter({ text: footerText, iconURL: branding.logoUrl || guild.iconURL() || undefined })
-    .setTimestamp();
-
-  if (thumbnailUrl) embed.setThumbnail(thumbnailUrl);
-  if (bannerUrl) embed.setImage(bannerUrl);
-
-  return {
-    content: `Welcome <@${member.id}>!`,
-    embeds: [embed],
-    allowedMentions: { users: [member.id] },
-  };
+  const payload = buildV2Card({
+    accentColor: null,
+    title,
+    body: `Welcome <@${member.id}>!\n\n${description}`,
+    thumbnailUrl,
+    bannerUrl,
+    footerText,
+  });
+  payload.allowedMentions = { users: [member.id] };
+  return payload;
 }
 
 async function sendWelcomeMessage(member, inviterId = null) {

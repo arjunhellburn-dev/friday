@@ -5,6 +5,7 @@ const {
   refreshMenuMessage,
 } = require('../../services/rolePanelService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -47,7 +48,7 @@ module.exports = {
       const description = interaction.options.getString('description') || 'Select roles from the dropdown menu below.';
       const channel = interaction.options.getChannel('channel') || interaction.channel;
 
-      const msg = await channel.send({ embeds: [buildRoleMenuEmbed({ title, description, color: '#5865F2', items: [] })], components: [] });
+      const msg = await channel.send(toV2MessagePayload({ embeds: [buildRoleMenuEmbed({ title, description, color: '#5865F2', items: [] })], components: [] }));
 
       await RoleMenu.create({
         guildId: interaction.guildId,

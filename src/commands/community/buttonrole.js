@@ -6,6 +6,7 @@ const {
   refreshMenuMessage,
 } = require('../../services/rolePanelService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -59,7 +60,7 @@ module.exports = {
       const channel = interaction.options.getChannel('channel') || interaction.channel;
 
       const tempMenu = { title, description, color: '#5865F2', items: [] };
-      const msg = await channel.send({ embeds: [buildRoleMenuEmbed(tempMenu)], components: [] });
+      const msg = await channel.send(toV2MessagePayload({ embeds: [buildRoleMenuEmbed(tempMenu)], components: [] }));
 
       await RoleMenu.create({
         guildId: interaction.guildId,

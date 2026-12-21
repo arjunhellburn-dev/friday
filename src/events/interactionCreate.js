@@ -30,11 +30,22 @@ const { captureError }          = require('../services/errorLogService');
 const { handleButton }      = require('../handlers/buttonHandler');
 const { handleSelectMenu, handleUserSelectMenu } = require('../handlers/selectMenuHandler');
 const { handleModal }       = require('../handlers/modalHandler');
+const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
+
+function wrapInteractionV2(interaction) {
+  for (const method of ['reply', 'editReply', 'update', 'followUp']) {
+    if (typeof interaction[method] === 'function') {
+      const orig = interaction[method].bind(interaction);
+      interaction[method] = (payload) => orig(toV2MessagePayload(payload));
+    }
+  }
+}
 
 module.exports = {
   name: 'interactionCreate',
 
   async execute(interaction, client) {
+    wrapInteractionV2(interaction);
 
     // ── Slash Commands ────────────────────────────────────────
     if (interaction.isChatInputCommand()) {

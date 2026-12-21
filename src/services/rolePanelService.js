@@ -8,6 +8,7 @@ const {
 } = require('discord.js');
 const RoleMenu = require('../models/RoleMenu');
 const { COLORS } = require('../utils/embedBuilder');
+const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
 
 const STYLE_MAP = {
   Primary: ButtonStyle.Primary,
@@ -90,7 +91,7 @@ async function refreshMenuMessage(guild, menuDoc) {
     components = buildDropdownRow(menuDoc);
   }
 
-  await msg.edit({ embeds: [embed], components });
+  await msg.edit(toV2MessagePayload({ embeds: [embed], components }));
   return true;
 }
 

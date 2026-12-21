@@ -1,6 +1,7 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const Giveaway = require('../models/Giveaway');
 const { COLORS } = require('../utils/embedBuilder');
+const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
 
 function buildGiveawayEmbed(giveaway) {
   const endsTs = Math.floor(new Date(giveaway.endsAt).getTime() / 1000);
@@ -67,7 +68,7 @@ async function endGiveaway(giveaway, client) {
   if (channel?.isTextBased()) {
     const msg = await channel.messages.fetch(giveaway.messageId).catch(() => null);
     if (msg) {
-      await msg.edit({ embeds: [buildGiveawayEmbed(giveaway)], components: [] }).catch(() => {});
+      await msg.edit(toV2MessagePayload({ embeds: [buildGiveawayEmbed(giveaway)], components: [] })).catch(() => {});
     }
     if (winners.length > 0) {
       await channel.send(

@@ -10,6 +10,7 @@ const {
 const Ticket = require('../models/Ticket');
 const GuildSettings = require('../models/GuildSettings');
 const { COLORS } = require('../utils/embedBuilder');
+const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
 
 async function createTicket(guild, user, topic = 'General Support') {
   const gs = await GuildSettings.forGuild(guild.id);
@@ -101,7 +102,7 @@ async function createTicket(guild, user, topic = 'General Support') {
   );
 
   const mention = gs.tickets.supportRoleId ? `<@&${gs.tickets.supportRoleId}> ` : '';
-  await channel.send({ content: `${mention}<@${user.id}>`, embeds: [embed], components: [row] });
+  await channel.send(toV2MessagePayload({ content: `${mention}<@${user.id}>`, embeds: [embed], components: [row] }));
 
   return { ticket, channel };
 }

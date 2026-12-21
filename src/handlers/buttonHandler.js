@@ -46,6 +46,7 @@ const { Suggestion, buildSuggestionEmbed, buildSuggestionButtons } = require('..
 const { Poll, buildPollEmbed, buildPollButtons } = require('../services/pollService');
 const { Giveaway, buildGiveawayEmbed, buildGiveawayButtons } = require('../services/giveawayService');
 const { resolveTargetVC } = require('../services/joinToCreateService');
+const { toV2MessagePayload } = require('../utils/v2ComponentBuilder');
 const {
   modActionEmbed,
   errorEmbed,
@@ -285,10 +286,10 @@ async function handleButton(interaction, client) {
     }
     await giveaway.save();
 
-    await interaction.message.edit({
+    await interaction.message.edit(toV2MessagePayload({
       embeds: [buildGiveawayEmbed(giveaway)],
       components: buildGiveawayButtons(giveaway),
-    }).catch(() => {});
+    })).catch(() => {});
 
     return interaction.reply({
       embeds: [infoEmbed(joined ? 'Entered Giveaway' : 'Left Giveaway', joined ? '🎉 You have been entered into the giveaway!' : 'You have been removed from the giveaway.')],
