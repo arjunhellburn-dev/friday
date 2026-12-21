@@ -194,7 +194,7 @@ module.exports = {
     }
 
     // ── /blacklist add ────────────────────────────────────
-    if (sub === 'add') {
+    if (sub === 'add' && !group) {
       const pattern     = interaction.options.getString('pattern');
       const type        = interaction.options.getString('type')        ?? 'contains';
       const severity    = interaction.options.getString('severity')    ?? 'warn';
@@ -262,7 +262,7 @@ module.exports = {
     }
 
     // ── /blacklist remove ─────────────────────────────────
-    if (sub === 'remove') {
+    if (sub === 'remove' && !group) {
       const targetId = interaction.options.getString('id');
       const words    = settings.wordBlacklist.words;
       const entry    = words.find(w => w._id.toString() === targetId);
@@ -284,7 +284,7 @@ module.exports = {
     }
 
     // ── /blacklist list ───────────────────────────────────
-    if (sub === 'list') {
+    if (sub === 'list' && !group) {
       const page     = (interaction.options.getInteger('page') ?? 1) - 1;
       const words    = settings.wordBlacklist.words;
       const total    = words.length;

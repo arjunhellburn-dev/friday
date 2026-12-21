@@ -47,6 +47,15 @@ module.exports = {
   async execute(interaction, client) {
     wrapInteractionV2(interaction);
 
+    // ── Autocomplete Interactions ─────────────────────────────
+    if (interaction.isAutocomplete()) {
+      const command = client.commands.get(interaction.commandName);
+      if (command?.autocomplete) {
+        await command.autocomplete(interaction, client).catch(() => {});
+      }
+      return;
+    }
+
     // ── Slash Commands ────────────────────────────────────────
     if (interaction.isChatInputCommand()) {
       const command = client.commands.get(interaction.commandName);

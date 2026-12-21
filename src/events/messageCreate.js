@@ -27,6 +27,50 @@ const ChatCount            = require('../models/ChatCount');
 const GuildSettings        = require('../models/GuildSettings');
 const StickyMessage        = require('../models/StickyMessage');
 const { buildV2Card }      = require('../utils/v2ComponentBuilder');
+const { COLORS }           = require('../utils/embedBuilder');
+const { afkMap }           = require('../commands/utility/afk');
+
+async function handleAFK(message) {
+  if (!message.guild || message.author.bot) return;
+
+  const authorKey = `${message.guild.id}:${message.author.id}`;
+  if (afkMap.has(authorKey)) {
+    const entry = afkMap.get(authorKey);
+    afkMap.delete(authorKey);
+    const sinceTs = Math.floor(entry.since / 1000);
+    await message.reply({
+      ...buildV2Card({
+        accentColor: COLORS.SUCCESS,
+        title: 'AFK Removed',
+        body: `Welcome back, <@${message.author.id}>! Your AFK status has been cleared (was AFK <t:${sinceTs}:R>).`,
+      }),
+      allowedMentions: { repliedUser: false },
+    }).catch(() => {});
+  }
+
+  if (message.mentions.users.size > 0) {
+    const afkLines = [];
+    for (const [, user] of message.mentions.users) {
+      if (user.bot || user.id === message.author.id) continue;
+      const entry = afkMap.get(`${message.guild.id}:${user.id}`);
+      if (entry) {
+        const sinceTs = Math.floor(entry.since / 1000);
+        afkLines.push(`**<@${user.id}>** is AFK (<t:${sinceTs}:R>): ${entry.reason}`);
+        if (afkLines.length >= 3) break;
+      }
+    }
+    if (afkLines.length > 0) {
+      await message.reply({
+        ...buildV2Card({
+          accentColor: COLORS.INFO,
+          title: 'User is AFK',
+          body: afkLines.join('\n'),
+        }),
+        allowedMentions: { repliedUser: false },
+      }).catch(() => {});
+    }
+  }
+}
 
 const stickyCooldowns = new Map();
 
@@ -88,6 +132,7 @@ module.exports = {
       guessGameService.handleGuessMessage(message),
       chatBotService.handleMessage(message),
       handleStickyMessage(message),
+      handleAFK(message),
     ]);
   },
 };

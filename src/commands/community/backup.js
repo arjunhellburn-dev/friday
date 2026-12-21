@@ -20,14 +20,24 @@ module.exports = {
       sub
         .setName('load')
         .setDescription('Restore missing roles & channels from a saved backup.')
-        .addStringOption(opt => opt.setName('name').setDescription('Backup name to restore.').setRequired(true))
+        .addStringOption(opt => opt.setName('name').setDescription('Backup name to restore.').setRequired(true).setAutocomplete(true))
     )
     .addSubcommand(sub =>
       sub
         .setName('delete')
         .setDescription('Delete a saved backup.')
-        .addStringOption(opt => opt.setName('name').setDescription('Backup name to delete.').setRequired(true))
+        .addStringOption(opt => opt.setName('name').setDescription('Backup name to delete.').setRequired(true).setAutocomplete(true))
     ),
+
+  async autocomplete(interaction) {
+    const focused = interaction.options.getFocused().toLowerCase();
+    const list = await ServerBackup.find({ guildId: interaction.guildId }).select('name').lean();
+    const choices = list
+      .filter(b => b.name.includes(focused))
+      .slice(0, 25)
+      .map(b => ({ name: b.name, value: b.name }));
+    await interaction.respond(choices);
+  },
 
   async execute(interaction) {
     if (!(await requirePremium(interaction, 'serverBackups', 'Server Backups & Restore'))) return;

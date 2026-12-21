@@ -68,10 +68,20 @@ module.exports = {
       sub
         .setName('send-template')
         .setDescription('Send a saved embed template.')
-        .addStringOption(opt => opt.setName('name').setDescription('Template name.').setRequired(true))
+        .addStringOption(opt => opt.setName('name').setDescription('Template name.').setRequired(true).setAutocomplete(true))
         .addChannelOption(opt => opt.setName('channel').setDescription('Target channel.').addChannelTypes(ChannelType.GuildText))
     )
     .addSubcommand(sub => sub.setName('list-templates').setDescription('List all saved embed templates.')),
+
+  async autocomplete(interaction) {
+    const focused = interaction.options.getFocused().toLowerCase();
+    const list = await EmbedTemplate.find({ guildId: interaction.guildId }).select('name title').lean();
+    const choices = list
+      .filter(t => t.name.includes(focused))
+      .slice(0, 25)
+      .map(t => ({ name: `${t.name} — ${t.title || 'Untitled'}`.slice(0, 100), value: t.name }));
+    await interaction.respond(choices);
+  },
 
   async execute(interaction) {
     const sub = interaction.options.getSubcommand();

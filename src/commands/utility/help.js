@@ -125,8 +125,18 @@ module.exports = {
     .setName('help')
     .setDescription('📖 Browse all F.R.I.D.A.Y commands by category or inspect a specific command.')
     .addStringOption(opt =>
-      opt.setName('command').setDescription('Optional command name to inspect in detail.').setRequired(false)
+      opt.setName('command').setDescription('Optional command name to inspect in detail.').setRequired(false).setAutocomplete(true)
     ),
+
+  async autocomplete(interaction, client) {
+    const focused = interaction.options.getFocused().toLowerCase();
+    const isDev = await isDeveloper(interaction.user, client);
+    const choices = [...client.commands.values()]
+      .filter(c => (c.category !== 'developer' || isDev) && c.data.name.includes(focused))
+      .slice(0, 25)
+      .map(c => ({ name: `/${c.data.name}`, value: c.data.name }));
+    await interaction.respond(choices);
+  },
 
   async execute(interaction, client) {
     const query = interaction.options.getString('command')?.toLowerCase().replace(/^\//, '').trim();

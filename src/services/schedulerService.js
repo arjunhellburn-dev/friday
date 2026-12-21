@@ -1,4 +1,5 @@
 const TempRole = require('../models/TempRole');
+const Infraction = require('../models/Infraction');
 const Giveaway = require('../models/Giveaway');
 const Poll = require('../models/Poll');
 const Birthday = require('../models/Birthday');
@@ -160,12 +161,30 @@ async function processAutoPurges(client) {
   }
 }
 
+async function processExpiredTempBans(client) {
+  const due = await Infraction.find({
+    type: 'TEMPBAN',
+    active: true,
+    expiresAt: { $ne: null, $lte: new Date() },
+  }).limit(30);
+
+  for (const inf of due) {
+    inf.active = false;
+    await inf.save().catch(() => {});
+
+    const guild = client.guilds.cache.get(inf.guildId);
+    if (!guild) continue;
+    await guild.bans.remove(inf.targetId, `Temp-ban expired (Case #${inf.caseId})`).catch(() => {});
+  }
+}
+
 function start(client) {
   if (intervalHandle) return;
   client.schedulerRunning = true;
 
   const tick = async () => {
     await processExpiredTempRoles(client).catch(() => {});
+    await processExpiredTempBans(client).catch(() => {});
     await processExpiredGiveaways(client).catch(() => {});
     await processExpiredPolls(client).catch(() => {});
     await processDueReminders(client).catch(() => {});

@@ -240,6 +240,12 @@ const GuildSettingsSchema = new Schema(
         totalBlocked:  { type: Number, default: 0 },
       },
     },
+    auditLogs: {
+      enabled:    { type: Boolean, default: false },
+      channelId:  { type: String, default: null },
+      logDeletes: { type: Boolean, default: true },
+      logEdits:   { type: Boolean, default: true },
+    },
   },
   { timestamps: true }
 );
