@@ -2,6 +2,8 @@ const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, EmbedBuilder } = 
 const EmbedTemplate = require('../../models/EmbedTemplate');
 const { getGuildBranding } = require('../../services/brandingService');
 const { parseAccentColor } = require('../../utils/v2ComponentBuilder');
+const { getGuildLimits, buildUpgradePayload } = require('../../services/premiumService');
+const config = require('../../config');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 function buildCustomEmbed(data, branding) {
@@ -113,6 +115,16 @@ module.exports = {
 
     if (sub === 'save-template') {
       const name = interaction.options.getString('name').toLowerCase().trim();
+      if (config.premiumCmds?.unlimitedEmbedTemplates) {
+        const limits = await getGuildLimits(interaction.guildId);
+        const existing = await EmbedTemplate.findOne({ guildId: interaction.guildId, name }).lean();
+        if (!existing) {
+          const count = await EmbedTemplate.countDocuments({ guildId: interaction.guildId });
+          if (count >= limits.maxEmbedTemplates) {
+            return interaction.reply(buildUpgradePayload(`More than ${limits.maxEmbedTemplates} Embed Templates`));
+          }
+        }
+      }
       await EmbedTemplate.findOneAndUpdate(
         { guildId: interaction.guildId, name },
         {

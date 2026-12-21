@@ -6,6 +6,8 @@ const {
 } = require('../../services/rolePanelService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 const { toV2MessagePayload } = require('../../utils/v2ComponentBuilder');
+const { getGuildLimits, buildUpgradePayload } = require('../../services/premiumService');
+const config = require('../../config');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -45,6 +47,13 @@ module.exports = {
     const sub = interaction.options.getSubcommand();
 
     if (sub === 'create') {
+      if (config.premiumCmds?.unlimitedRolePanels) {
+        const limits = await getGuildLimits(interaction.guildId);
+        const existingCount = await RoleMenu.countDocuments({ guildId: interaction.guildId });
+        if (existingCount >= limits.maxRolePanels) {
+          return interaction.reply(buildUpgradePayload(`More than ${limits.maxRolePanels} Role Panels`));
+        }
+      }
       const title = interaction.options.getString('title');
       const description = interaction.options.getString('description') || 'Click the buttons below to claim or remove your roles.';
       const color = interaction.options.getString('color') || '#5865F2';

@@ -1,5 +1,6 @@
 const EconomyProfile = require('../models/EconomyProfile');
 const config = require('../config');
+const { getGuildLimits } = require('./premiumService');
 
 const CURRENCY_EMOJI = config.emoji.coin;
 const CURRENCY_NAME = 'Coins';
@@ -44,13 +45,14 @@ async function claimDaily(guildId, userId) {
 
   profile.dailyStreak += 1;
   const bonus = Math.min(profile.dailyStreak - 1, 10) * DAILY_STREAK_BONUS;
-  const reward = DAILY_BASE + bonus;
+  const limits = config.premiumCmds?.dailyMultiplier ? await getGuildLimits(guildId) : { dailyMultiplier: 1 };
+  const reward = Math.floor((DAILY_BASE + bonus) * limits.dailyMultiplier);
 
   profile.wallet += reward;
   profile.lastDailyAt = new Date(now);
   await profile.save();
 
-  return { ok: true, reward, bonus, streak: profile.dailyStreak, profile };
+  return { ok: true, reward, bonus, streak: profile.dailyStreak, multiplier: limits.dailyMultiplier, profile };
 }
 
 async function transferCoins(guildId, fromId, toId, amount) {

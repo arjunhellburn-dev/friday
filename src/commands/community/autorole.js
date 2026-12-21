@@ -1,5 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const GuildSettings = require('../../models/GuildSettings');
+const { getGuildLimits, buildUpgradePayload } = require('../../services/premiumService');
+const config = require('../../config');
 const { successEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 module.exports = {
@@ -47,6 +49,16 @@ module.exports = {
     if (sub === 'add') {
       const role = interaction.options.getRole('role');
       const target = interaction.options.getString('target') || 'human';
+      if (config.premiumCmds?.unlimitedRolePanels) {
+        const limits = await getGuildLimits(interaction.guildId);
+        const total = (gs.autoRole?.humanRoleIds?.length || 0) + (gs.autoRole?.botRoleIds?.length || 0);
+        if (target === 'bot' && !limits.isPremium) {
+          return interaction.reply(buildUpgradePayload('Bot Auto-Roles'));
+        }
+        if (total >= limits.maxAutoRoles) {
+          return interaction.reply(buildUpgradePayload(`More than ${limits.maxAutoRoles} Auto-Role`));
+        }
+      }
       const field = target === 'bot' ? 'autoRole.botRoleIds' : 'autoRole.humanRoleIds';
 
       await GuildSettings.updateOne(

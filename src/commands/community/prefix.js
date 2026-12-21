@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { DEFAULT_PREFIX, getPrefix, setPrefix } = require('../../services/prefixService');
+const { requirePremium } = require('../../services/premiumService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 module.exports = {
@@ -43,6 +44,8 @@ module.exports = {
         embeds: [successEmbed('Prefix Reset', `Server prefix reset to \`${DEFAULT_PREFIX}\`.`)],
       });
     }
+
+    if (!(await requirePremium(interaction, 'customPrefix', 'Custom Server Prefix'))) return;
 
     const raw = interaction.options.getString('new_prefix').trim();
     if (!raw || /\s/.test(raw)) {

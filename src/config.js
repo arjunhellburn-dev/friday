@@ -28,15 +28,15 @@ const config = {
     footerText: 'F.R.I.D.A.Y',
   },
 
-  // Optional feature gates (true = require guild premium)
+  // Feature gates (true = require guild premium, false = free for all)
   premiumCmds: {
-    customBranding: false,
-    unlimitedRolePanels: false,
-    advancedStarboard: false,
-    aiChatChannel: false,
-    customPrefix: false,
-    autoRole: false,
-    joinToCreate: false,
+    customBranding:          true,
+    advancedTickets:         true,
+    unlimitedRolePanels:     true,
+    customPrefix:            true,
+    unlimitedEmbedTemplates: true,
+    dailyMultiplier:         true,
+    advancedJTC:             false,
   },
 
   supportGuildLink: env.SUPPORT_GUILD_LINK || '',

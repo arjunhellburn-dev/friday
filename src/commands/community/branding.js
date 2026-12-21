@@ -2,6 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { getGuildBranding, updateGuildBranding, DEFAULT_BRANDING } = require('../../services/brandingService');
 const { buildV2Card } = require('../../utils/v2ComponentBuilder');
 const { requireDeveloper } = require('../../utils/devHelper');
+const { requirePremium } = require('../../services/premiumService');
 const { successEmbed, errorEmbed } = require('../../utils/embedBuilder');
 
 function resolveImageUrl(interaction) {
@@ -97,6 +98,8 @@ module.exports = {
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
       return interaction.reply({ embeds: [errorEmbed('Permission Denied', 'You need `Manage Server` permission.')], ephemeral: true });
     }
+
+    if (sub !== 'reset' && !(await requirePremium(interaction, 'customBranding', 'Custom Server Branding'))) return;
 
     if (sub === 'reset') {
       await updateGuildBranding(interaction.guildId, DEFAULT_BRANDING);

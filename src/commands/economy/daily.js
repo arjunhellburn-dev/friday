@@ -18,11 +18,12 @@ module.exports = {
       });
     }
 
+    const multNote = res.multiplier > 1 ? ` • 💎 **${res.multiplier}x Premium Boost**` : '';
     return interaction.reply({
       embeds: [
         successEmbed(
           '🎁 Daily Reward Claimed!',
-          `You received ${formatCoins(res.reward)}!${res.bonus > 0 ? ` (includes +${res.bonus} streak bonus)` : ''}\n` +
+          `You received ${formatCoins(res.reward)}!${res.bonus > 0 ? ` (includes +${res.bonus} streak bonus)` : ''}${multNote}\n` +
           `🔥 **Streak:** ${res.streak} day(s)\n` +
           `👛 **Wallet:** ${formatCoins(res.profile.wallet)}`
         ),

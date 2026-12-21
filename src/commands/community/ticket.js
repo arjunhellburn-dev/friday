@@ -11,6 +11,8 @@ const {
 const GuildSettings = require('../../models/GuildSettings');
 const Ticket = require('../../models/Ticket');
 const ticketService = require('../../services/ticketService');
+const { getGuildLimits, requirePremium, buildUpgradePayload } = require('../../services/premiumService');
+const config = require('../../config');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 const { buildV2Card } = require('../../utils/v2ComponentBuilder');
 
@@ -161,9 +163,13 @@ module.exports = {
       const discordCategory = interaction.options.getChannel('discord_category');
 
       const gs = await GuildSettings.forGuild(interaction.guildId);
+      const limits = config.premiumCmds?.advancedTickets ? await getGuildLimits(interaction.guildId) : { maxTicketCategories: 10 };
       const cats = (gs.tickets?.categories || []).filter(c => c.name.toLowerCase() !== name.toLowerCase());
-      if (cats.length >= 10) {
-        return interaction.reply({ embeds: [errorEmbed('Limit Reached', 'You can configure up to 10 ticket categories.')], ephemeral: true });
+      if (cats.length >= limits.maxTicketCategories) {
+        if (!limits.isPremium && config.premiumCmds?.advancedTickets) {
+          return interaction.reply(buildUpgradePayload(`More than ${limits.maxTicketCategories} Ticket Category`));
+        }
+        return interaction.reply({ embeds: [errorEmbed('Limit Reached', `You can configure up to ${limits.maxTicketCategories} ticket categories.`)], ephemeral: true });
       }
       cats.push({
         name,
@@ -269,6 +275,7 @@ module.exports = {
     }
 
     if (sub === 'priority') {
+      if (!(await requirePremium(interaction, 'advancedTickets', 'Ticket Priority Levels'))) return;
       const level = interaction.options.getString('level');
       const res = await ticketService.setPriority(interaction.channel, level);
       if (res.error) return interaction.reply({ embeds: [errorEmbed('Error', res.error)], ephemeral: true });

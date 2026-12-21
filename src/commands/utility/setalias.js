@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const GuildSettings = require('../../models/GuildSettings');
+const { requirePremium } = require('../../services/premiumService');
 const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 const TARGET_COMMANDS = ['ping', 'help', 'prefix', 'stats', 'serverinfo', 'userinfo', 'clear'];
@@ -36,6 +37,7 @@ module.exports = {
     const gs = await GuildSettings.forGuild(interaction.guildId);
 
     if (sub === 'add') {
+      if (!(await requirePremium(interaction, 'customPrefix', 'Custom Command Aliases'))) return;
       const alias = interaction.options.getString('alias').toLowerCase().trim();
       const target = interaction.options.getString('command');
       if (/\s/.test(alias)) {

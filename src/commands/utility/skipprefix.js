@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const GuildSettings = require('../../models/GuildSettings');
+const { requirePremium } = require('../../services/premiumService');
 const { successEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 module.exports = {
@@ -31,6 +32,7 @@ module.exports = {
     const gs = await GuildSettings.forGuild(interaction.guildId);
 
     if (sub === 'add') {
+      if (!(await requirePremium(interaction, 'customPrefix', 'Skip-Prefix Channels'))) return;
       const ch = interaction.options.getChannel('channel');
       await GuildSettings.updateOne({ guildId: interaction.guildId }, { $addToSet: { skipPrefixChannels: ch.id } });
       return interaction.reply({
