@@ -3,9 +3,11 @@ const Giveaway = require('../models/Giveaway');
 const Poll = require('../models/Poll');
 const Birthday = require('../models/Birthday');
 const Reminder = require('../models/Reminder');
+const StaffRecord = require('../models/StaffRecord');
 const GuildSettings = require('../models/GuildSettings');
 const { endGiveaway } = require('./giveawayService');
 const { closePoll } = require('./pollService');
+const { buildV2Card } = require('../utils/v2ComponentBuilder');
 const { EmbedBuilder } = require('discord.js');
 const { COLORS } = require('../utils/embedBuilder');
 
@@ -109,6 +111,30 @@ async function processDueReminders(client) {
   }
 }
 
+async function processExpiredLOAs(client) {
+  const expired = await StaffRecord.find({
+    'loa.active': true,
+    'loa.endsAt': { $ne: null, $lte: new Date() },
+  }).limit(30);
+
+  for (const rec of expired) {
+    rec.loa.active = false;
+    await rec.save().catch(() => {});
+
+    const guild = client.guilds.cache.get(rec.guildId);
+    if (!guild) continue;
+    const gs = await GuildSettings.findOne({ guildId: guild.id }).select('staffManagement.logChannelId').lean().catch(() => null);
+    const logCh = gs?.staffManagement?.logChannelId && guild.channels.cache.get(gs.staffManagement.logChannelId);
+    if (logCh?.isTextBased()) {
+      await logCh.send(buildV2Card({
+        title: '📅 Staff LOA Ended',
+        body: `<@${rec.userId}>'s Leave of Absence has ended. Welcome back!`,
+        footerText: 'F.R.I.D.A.Y  •  Staff Management',
+      })).catch(() => {});
+    }
+  }
+}
+
 function start(client) {
   if (intervalHandle) return;
   client.schedulerRunning = true;
@@ -118,6 +144,7 @@ function start(client) {
     await processExpiredGiveaways(client).catch(() => {});
     await processExpiredPolls(client).catch(() => {});
     await processDueReminders(client).catch(() => {});
+    await processExpiredLOAs(client).catch(() => {});
     await processBirthdays(client).catch(() => {});
   };
 

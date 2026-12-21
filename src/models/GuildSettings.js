@@ -192,6 +192,22 @@ const GuildSettingsSchema = new Schema(
     skipPrefixChannels: { type: [String], default: [] },
     commandAliases:     { type: Map, of: String, default: {} },
     chatChannelId:      { type: String,   default: null },
+
+    // ── Staff Management ──────────────────────────────────
+    staffManagement: {
+      enabled:      { type: Boolean, default: false },
+      categoryId:   { type: String,  default: null },
+      logChannelId: { type: String,  default: null },
+      roles: {
+        type: [{
+          key:    { type: String, required: true },
+          name:   { type: String, required: true },
+          roleId: { type: String, required: true },
+          level:  { type: Number, required: true },
+        }],
+        default: [],
+      },
+    },
   },
   { timestamps: true }
 );
