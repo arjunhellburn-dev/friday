@@ -126,6 +126,18 @@ const config = {
     catRoles:      '🎭',
     catUtility:    '🧰',
     catDeveloper:  '🛠️',
+
+    // Premium & Perks
+    free:         '🆓',
+    backup:       '💾',
+    autopurge:    '🧹',
+    sticky:       '📌',
+    verification: '🛡️',
+    staff:        '👥',
+    branding:     '🎨',
+    roles:        '🎭',
+    prefix:       '⌨️',
+    embed:        '📝',
   },
 };
 
