@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const GuildSettings = require('../../models/GuildSettings');
 const { buildControlPanel } = require('../../services/joinToCreateService');
-const { successEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -12,9 +12,9 @@ module.exports = {
     .addSubcommand(sub =>
       sub
         .setName('setup')
-        .setDescription('Set the trigger voice channel and category.')
+        .setDescription('Set or auto-create the trigger voice channel and category.')
         .addChannelOption(opt =>
-          opt.setName('channel').setDescription('Voice channel users join to create a temp VC.').addChannelTypes(ChannelType.GuildVoice).setRequired(true)
+          opt.setName('channel').setDescription('Trigger voice channel (leave blank to auto-create "➕ Join to Create").').addChannelTypes(ChannelType.GuildVoice).setRequired(false)
         )
         .addChannelOption(opt =>
           opt.setName('category').setDescription('Category for created VCs.').addChannelTypes(ChannelType.GuildCategory).setRequired(false)
@@ -52,10 +52,26 @@ module.exports = {
     }
 
     if (sub === 'setup') {
-      const channel = interaction.options.getChannel('channel');
+      const me = interaction.guild.members.me;
+      if (!me?.permissions.has([PermissionFlagsBits.ManageChannels, PermissionFlagsBits.MoveMembers])) {
+        return interaction.reply({
+          embeds: [errorEmbed('Missing Bot Permissions', 'I need **Manage Channels** and **Move Members** permissions to run Join-to-Create.')],
+          ephemeral: true,
+        });
+      }
+
+      let channel = interaction.options.getChannel('channel');
       const category = interaction.options.getChannel('category');
       const defaultName = interaction.options.getString('name_template') || "{user}'s VC";
       const userLimit = interaction.options.getInteger('user_limit') ?? 0;
+
+      if (!channel) {
+        channel = await interaction.guild.channels.create({
+          name: '➕ Join to Create',
+          type: ChannelType.GuildVoice,
+          parent: category?.id ?? null,
+        });
+      }
 
       await GuildSettings.updateOne(
         { guildId: interaction.guildId },

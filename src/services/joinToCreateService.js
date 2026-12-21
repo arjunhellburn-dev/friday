@@ -103,14 +103,25 @@ async function handleVoiceStateUpdate(oldState, newState) {
   const cfg = gs?.joinToCreate;
 
   // ── User joined the trigger channel ─────────────────────────
-  if (cfg?.enabled && cfg.triggerChannelId && newState.channelId === cfg.triggerChannelId && newState.member) {
-    const member = newState.member;
-    const channelName = (cfg.defaultName || "{user}'s VC").replace('{user}', member.displayName).slice(0, 95);
+  if (
+    cfg?.enabled &&
+    cfg.triggerChannelId &&
+    newState.channelId === cfg.triggerChannelId &&
+    oldState.channelId !== newState.channelId
+  ) {
+    const member = newState.member || await guild.members.fetch(newState.id).catch(() => null);
+    if (!member || member.user?.bot) return;
 
-    const created = await guild.channels.create({
+    const channelName = (cfg.defaultName || "{user}'s VC").replace('{user}', member.displayName).slice(0, 95);
+    const candidateParent = cfg.categoryId || newState.channel?.parentId || null;
+    const validParent = candidateParent && guild.channels.cache.get(candidateParent)?.type === ChannelType.GuildCategory
+      ? candidateParent
+      : null;
+
+    let created = await guild.channels.create({
       name: channelName,
       type: ChannelType.GuildVoice,
-      parent: cfg.categoryId || newState.channel?.parentId || null,
+      parent: validParent,
       userLimit: cfg.userLimit || 0,
       permissionOverwrites: [
         {
@@ -124,7 +135,19 @@ async function handleVoiceStateUpdate(oldState, newState) {
           ],
         },
       ],
-    }).catch(() => null);
+    }).catch(async (err) => {
+      // Fallback: if setting permissionOverwrites failed (e.g. missing ManageRoles on category), create without overwrites
+      console.warn('[JoinToCreate] Channel create with overwrites failed, retrying without overwrites:', err.message);
+      return guild.channels.create({
+        name: channelName,
+        type: ChannelType.GuildVoice,
+        parent: validParent,
+        userLimit: cfg.userLimit || 0,
+      }).catch((err2) => {
+        console.error('[JoinToCreate] Channel create failed:', err2.message);
+        return null;
+      });
+    });
 
     if (created) {
       await TempVoiceChannel.create({
@@ -132,9 +155,13 @@ async function handleVoiceStateUpdate(oldState, newState) {
         channelId: created.id,
         ownerId: member.id,
       });
-      await member.voice.setChannel(created).catch(() => {});
+      await member.voice.setChannel(created).catch((err) => {
+        console.warn('[JoinToCreate] Failed to move member to new VC:', err.message);
+      });
       const panel = await buildControlPanel(created.id, member.id, guild);
-      await created.send(panel).catch(() => {});
+      await created.send(panel).catch((err) => {
+        console.warn('[JoinToCreate] Failed to send control panel in VC:', err.message);
+      });
     }
   }
 
