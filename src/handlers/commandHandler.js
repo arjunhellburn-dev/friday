@@ -75,6 +75,10 @@ async function loadCommands(client) {
         continue;
       }
 
+      if (!command.category) {
+        command.category = path.basename(path.dirname(file));
+      }
+
       client.commands.set(command.data.name, command);
       console.log(chalk.gray(`  ↳  Loaded command: /${command.data.name}`));
       loaded++;

@@ -18,14 +18,17 @@
 // ─────────────────────────────────────────────────────────────
 
 const chalk = require('chalk');
-const { errorEmbed } = require('../utils/embedBuilder');
+const { errorEmbed, infoEmbed } = require('../utils/embedBuilder');
+const { isDeveloper }           = require('../utils/permissions');
+const { getMaintenanceState }   = require('../services/maintenanceService');
+const { captureError }          = require('../services/errorLogService');
 
 // Import specialised routers for component interactions.
 // Commands handle their own buttons/modals by storing pending
 // state keyed to interaction IDs, but a centralised router
 // here lets us add auto-mod-triggered components in the future.
 const { handleButton }      = require('../handlers/buttonHandler');
-const { handleSelectMenu }  = require('../handlers/selectMenuHandler');
+const { handleSelectMenu, handleUserSelectMenu } = require('../handlers/selectMenuHandler');
 const { handleModal }       = require('../handlers/modalHandler');
 
 module.exports = {
@@ -45,10 +48,27 @@ module.exports = {
         });
       }
 
+      // Check global maintenance mode (developers bypass it)
+      const maintenance = await getMaintenanceState().catch(() => ({ enabled: false }));
+      if (maintenance.enabled && !command.devOnly) {
+        const isDev = await isDeveloper(interaction.user, client);
+        if (!isDev) {
+          return interaction.reply({
+            embeds:    [infoEmbed('Maintenance Mode', maintenance.reason)],
+            ephemeral: true,
+          });
+        }
+      }
+
       try {
         await command.execute(interaction, client);
       } catch (error) {
         console.error(chalk.red(`  ✖  Error in /${interaction.commandName}:`), error);
+        captureError('slashCommand', error, {
+          guildId: interaction.guildId,
+          userId: interaction.user?.id,
+          commandName: interaction.commandName,
+        });
 
         // If the interaction hasn't been replied to yet, send an
         // ephemeral error.  If it already has, use followUp so we
@@ -69,6 +89,10 @@ module.exports = {
     if (interaction.isButton()) {
       await handleButton(interaction, client).catch(err => {
         console.error(chalk.red('  ✖  Button handler error:'), err);
+        captureError('buttonHandler', err, {
+          guildId: interaction.guildId,
+          userId: interaction.user?.id,
+        });
       });
       return;
     }
@@ -77,6 +101,22 @@ module.exports = {
     if (interaction.isStringSelectMenu()) {
       await handleSelectMenu(interaction, client).catch(err => {
         console.error(chalk.red('  ✖  SelectMenu handler error:'), err);
+        captureError('selectMenuHandler', err, {
+          guildId: interaction.guildId,
+          userId: interaction.user?.id,
+        });
+      });
+      return;
+    }
+
+    // ── User Select Menu Interactions ─────────────────────────
+    if (interaction.isUserSelectMenu()) {
+      await handleUserSelectMenu(interaction, client).catch(err => {
+        console.error(chalk.red('  ✖  UserSelectMenu handler error:'), err);
+        captureError('userSelectMenuHandler', err, {
+          guildId: interaction.guildId,
+          userId: interaction.user?.id,
+        });
       });
       return;
     }
@@ -85,6 +125,10 @@ module.exports = {
     if (interaction.isModalSubmit()) {
       await handleModal(interaction, client).catch(err => {
         console.error(chalk.red('  ✖  Modal handler error:'), err);
+        captureError('modalHandler', err, {
+          guildId: interaction.guildId,
+          userId: interaction.user?.id,
+        });
       });
       return;
     }

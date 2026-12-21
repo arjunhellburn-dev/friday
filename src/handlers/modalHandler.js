@@ -19,14 +19,70 @@
 // ─────────────────────────────────────────────────────────────
 
 const ms                          = require('ms');
-const { errorEmbed, confirmationEmbed } = require('../utils/embedBuilder');
+const { errorEmbed, successEmbed, confirmationEmbed } = require('../utils/embedBuilder');
 const { buildConfirmationComponents }  = require('../utils/componentBuilder');
+const { TempVoiceChannel }             = require('../services/joinToCreateService');
 
 async function handleModal(interaction, client) {
   const { customId } = interaction;
   if (!customId.startsWith('friday_')) return;
 
-  const [, action, pendingKey] = customId.split('_');
+  const parts = customId.split('_');
+  const action = parts[1];
+  const pendingKey = parts[2];
+
+  // ── Join-to-Create VC Modals ──────────────────────────────
+  if (action === 'jtcmodal') {
+    const sub = parts[2];
+    const channelId = parts[3];
+    const tempDoc = await TempVoiceChannel.findOne({ channelId }).lean();
+    if (!tempDoc || tempDoc.ownerId !== interaction.user.id) {
+      return interaction.reply({
+        embeds: [errorEmbed('Permission Denied', 'Only the voice channel owner can modify this channel.')],
+        ephemeral: true,
+      });
+    }
+
+    const vc = interaction.guild?.channels.cache.get(channelId);
+    if (!vc) {
+      return interaction.reply({ embeds: [errorEmbed('Not Found', 'Voice channel no longer exists.')], ephemeral: true });
+    }
+
+    if (sub === 'rename') {
+      const name = interaction.fields.getTextInputValue('vc_name').trim().slice(0, 95);
+      await vc.setName(name);
+      return interaction.reply({ embeds: [successEmbed('VC Renamed', `Channel renamed to **${name}**.`)], ephemeral: true });
+    }
+
+    if (sub === 'limit') {
+      const raw = interaction.fields.getTextInputValue('vc_limit').trim();
+      const limit = Number.parseInt(raw, 10);
+      if (Number.isNaN(limit) || limit < 0 || limit > 99) {
+        return interaction.reply({ embeds: [errorEmbed('Invalid Limit', 'Enter a number between `0` (unlimited) and `99`.')], ephemeral: true });
+      }
+      await vc.setUserLimit(limit);
+      return interaction.reply({
+        embeds: [successEmbed('User Limit Updated', limit === 0 ? 'User limit removed (unlimited).' : `User limit set to **${limit}**.`)],
+        ephemeral: true,
+      });
+    }
+
+    if (sub === 'bitrate') {
+      const maxKbps = Math.floor((interaction.guild.maximumBitrate || 96000) / 1000);
+      const raw = interaction.fields.getTextInputValue('vc_bitrate').trim();
+      const kbps = Number.parseInt(raw, 10);
+      if (Number.isNaN(kbps) || kbps < 8 || kbps > maxKbps) {
+        return interaction.reply({ embeds: [errorEmbed('Invalid Bitrate', `Enter a number between \`8\` and \`${maxKbps}\` kbps.`)], ephemeral: true });
+      }
+      await vc.setBitrate(kbps * 1000);
+      return interaction.reply({
+        embeds: [successEmbed('Bitrate Updated', `Voice bitrate set to **${kbps} kbps**.`)],
+        ephemeral: true,
+      });
+    }
+    return;
+  }
+
   const pending = client.pendingActions?.get(pendingKey);
 
   if (!pending) {

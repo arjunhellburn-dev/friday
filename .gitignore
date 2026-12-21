@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Local embedded MongoDB data
+data/
+
 # Environment — NEVER commit secrets
 .env
 

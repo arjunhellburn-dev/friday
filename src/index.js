@@ -19,6 +19,7 @@ const chalk = require('chalk');
 const connectDB          = require('./services/database');
 const loadCommands       = require('./handlers/commandHandler');
 const loadEvents         = require('./handlers/eventHandler');
+const { captureError }   = require('./services/errorLogService');
 
 // ── 1. Create the Discord client ───────────────────────────────
 //
@@ -31,18 +32,37 @@ const loadEvents         = require('./handlers/eventHandler');
 // time, or a message that was deleted before being cached).
 const client = new Client({
   intents: [
-    GatewayIntentBits.Guilds,            // guild create/update/delete
-    GatewayIntentBits.GuildMembers,      // member join/leave/update — needed for mute checks
-    GatewayIntentBits.GuildMessages,     // messages — needed for /clear
-    GatewayIntentBits.GuildModeration,   // ban add/remove events
-    GatewayIntentBits.MessageContent,    // read message content for /clear
-    GatewayIntentBits.DirectMessages,    // DM punishment notifications
+    GatewayIntentBits.Guilds,                // guild create/update/delete
+    GatewayIntentBits.GuildMembers,          // member join/leave/update — needed for mute, autorole, invites
+    GatewayIntentBits.GuildMessages,         // messages — needed for /clear, automod
+    GatewayIntentBits.GuildMessageReactions, // reactions — needed for /reactionrole, /starboard
+    GatewayIntentBits.GuildInvites,          // invites — needed for /invite, /invites
+    GatewayIntentBits.GuildVoiceStates,      // voice states — needed for /jointocreate
+    GatewayIntentBits.GuildModeration,       // ban add/remove events
+    GatewayIntentBits.MessageContent,        // read message content for /clear, automod
+    GatewayIntentBits.DirectMessages,        // DM punishment notifications
   ],
   partials: [
     Partials.Channel,  // allows DMs to non-cached users
     Partials.Message,
     Partials.GuildMember,
+    Partials.Reaction,
   ],
+});
+
+client.on('error', err => {
+  console.error(chalk.red('  ✖  Discord client error:'), err);
+  captureError('client.error', err);
+});
+
+process.on('unhandledRejection', reason => {
+  console.error(chalk.red('  ✖  Unhandled rejection:'), reason);
+  captureError('process.unhandledRejection', reason);
+});
+
+process.on('uncaughtException', err => {
+  console.error(chalk.red('  ✖  Uncaught exception:'), err);
+  captureError('process.uncaughtException', err);
 });
 
 // ── 2. Bootstrap everything, then log in ───────────────────────
@@ -85,8 +105,7 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 async function shutdown(signal) {
   console.log(chalk.yellow(`\n  ⚡  Received ${signal} — shutting down gracefully…`));
   client.destroy();
-  const mongoose = require('mongoose');
-  await mongoose.connection.close();
+  await connectDB.closeDB();
   console.log(chalk.green('  ✔  Goodbye.\n'));
   process.exit(0);
 }

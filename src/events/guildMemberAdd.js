@@ -12,19 +12,36 @@
 // ─────────────────────────────────────────────────────────────
 
 const chalk = require('chalk');
+const GuildSettings = require('../models/GuildSettings');
+const { handleMemberJoin } = require('../services/inviteService');
+const { sendWelcomeMessage } = require('../services/welcomeService');
 
 module.exports = {
   name:  'guildMemberAdd',
   once:  false,
 
   async execute(member, client) {
-    // Lightweight log for debugging — shows join events in console.
     console.log(chalk.gray(`  ↳  Member joined: ${member.user.tag} in ${member.guild.name}`));
 
-    // Future expansion point:
-    //   - Check if they have an active mute infraction and re-apply timeout
-    //   - Assign auto-roles
-    //   - Post welcome message
-    //   - Check ban evasion (alt account detection)
+    // 1. Auto-Role assignment (separate lists for humans vs bots)
+    const gs = await GuildSettings.findOne({ guildId: member.guild.id }).lean().catch(() => null);
+    if (gs?.autoRole?.enabled) {
+      const roleIds = member.user.bot
+        ? (gs.autoRole.botRoleIds || [])
+        : (gs.autoRole.humanRoleIds || []);
+
+      for (const roleId of roleIds) {
+        const role = member.guild.roles.cache.get(roleId);
+        if (role && member.guild.members.me?.roles.highest.position > role.position) {
+          await member.roles.add(role, 'Auto-Role on join').catch(() => {});
+        }
+      }
+    }
+
+    // 2. Invite Tracker attribution
+    const inviteInfo = await handleMemberJoin(member, client).catch(() => null);
+
+    // 3. Welcome Message (Embed or Components V2)
+    await sendWelcomeMessage(member, inviteInfo?.inviterId ?? null).catch(() => {});
   },
 };

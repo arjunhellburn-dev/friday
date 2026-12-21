@@ -136,4 +136,39 @@ function botHasPermission(guild, permission) {
   return { allowed: true };
 }
 
-module.exports = { isModerator, canActOn, botHasPermission };
+/**
+ * Checks whether a Discord user is a registered bot developer / owner.
+ *
+ * Checks:
+ *   1. `process.env.DEVELOPER_IDS` (comma-separated Discord user IDs)
+ *   2. `client.application.owner` (single User or Team members)
+ *
+ * @param  {User}   user
+ * @param  {Client} client
+ * @returns {Promise<boolean>}
+ */
+async function isDeveloper(user, client) {
+  if (!user) return false;
+
+  const envIds = (process.env.DEVELOPER_IDS || '')
+    .split(',')
+    .map(id => id.trim())
+    .filter(Boolean);
+
+  if (envIds.includes(user.id)) return true;
+
+  if (client?.application) {
+    if (!client.application.owner) {
+      await client.application.fetch().catch(() => {});
+    }
+    const owner = client.application.owner;
+    if (owner) {
+      if (owner.id === user.id) return true;
+      if (owner.members?.has(user.id)) return true;
+    }
+  }
+
+  return false;
+}
+
+module.exports = { isModerator, canActOn, botHasPermission, isDeveloper };

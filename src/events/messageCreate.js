@@ -20,6 +20,21 @@
 const antiSpamService      = require('../services/antiSpamService');
 const wordBlacklistService = require('../services/wordBlacklistService');
 const antiLinkService      = require('../services/antiLinkService');
+const prefixHandler        = require('../handlers/prefixHandler');
+const chatBotService       = require('../services/chatBotService');
+const guessGameService     = require('../services/guessGameService');
+const ChatCount            = require('../models/ChatCount');
+const GuildSettings        = require('../models/GuildSettings');
+
+async function trackChatCount(message) {
+  const gs = await GuildSettings.findOne({ guildId: message.guild.id }).select('chatCountEnabled').lean().catch(() => null);
+  if (gs && gs.chatCountEnabled === false) return;
+  await ChatCount.findOneAndUpdate(
+    { guildId: message.guild.id, userId: message.author.id },
+    { $inc: { count: 1 }, $set: { lastMessageAt: new Date() } },
+    { upsert: true }
+  ).catch(() => {});
+}
 
 module.exports = {
   name:  'messageCreate',
@@ -31,17 +46,17 @@ module.exports = {
     if (!message.guild) return;
 
     // Bots (including this bot itself) are never subject to automod.
-    // Without this guard we'd create an infinite loop: the bot sends
-    // a log embed → messageCreate fires → bot analyses its own embed.
     if (message.author?.bot) return;
 
-    // Run all three message-scanning systems concurrently.
-    // allSettled ensures that if antiSpam crashes, antiLink and
-    // wordBlacklist still run for this message.
+    // Run all message-scanning systems, prefix router, chat count, guess game, and chatbot concurrently.
     await Promise.allSettled([
       antiSpamService.handleMessage(message, client),
       wordBlacklistService.handleMessage(message, client),
       antiLinkService.handleMessage(message, client),
+      prefixHandler.handleMessage(message, client),
+      trackChatCount(message),
+      guessGameService.handleGuessMessage(message),
+      chatBotService.handleMessage(message),
     ]);
   },
 };

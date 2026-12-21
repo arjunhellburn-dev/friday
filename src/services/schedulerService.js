@@ -1,0 +1,136 @@
+const TempRole = require('../models/TempRole');
+const Giveaway = require('../models/Giveaway');
+const Poll = require('../models/Poll');
+const Birthday = require('../models/Birthday');
+const Reminder = require('../models/Reminder');
+const GuildSettings = require('../models/GuildSettings');
+const { endGiveaway } = require('./giveawayService');
+const { closePoll } = require('./pollService');
+const { EmbedBuilder } = require('discord.js');
+const { COLORS } = require('../utils/embedBuilder');
+
+let intervalHandle = null;
+
+async function processExpiredTempRoles(client) {
+  const expired = await TempRole.find({ active: true, expiresAt: { $lte: new Date() } }).limit(50);
+  for (const doc of expired) {
+    doc.active = false;
+    await doc.save().catch(() => {});
+
+    const guild = client.guilds.cache.get(doc.guildId);
+    if (!guild) continue;
+    const member = await guild.members.fetch(doc.userId).catch(() => null);
+    if (member && member.roles.cache.has(doc.roleId)) {
+      await member.roles.remove(doc.roleId, 'Temporary role expired').catch(() => {});
+    }
+  }
+}
+
+async function processExpiredGiveaways(client) {
+  const due = await Giveaway.find({ ended: false, endsAt: { $lte: new Date() } }).limit(25);
+  for (const g of due) {
+    await endGiveaway(g, client).catch(() => {});
+  }
+}
+
+async function processExpiredPolls(client) {
+  const due = await Poll.find({ ended: false, endsAt: { $ne: null, $lte: new Date() } }).limit(25);
+  for (const p of due) {
+    await closePoll(p, client).catch(() => {});
+  }
+}
+
+async function processBirthdays(client) {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const todayKey = `${now.getFullYear()}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+  const configs = await GuildSettings.find({
+    'birthdays.enabled': true,
+    'birthdays.channelId': { $ne: null },
+    'birthdays.lastCheckedDate': { $ne: todayKey },
+  });
+
+  for (const gs of configs) {
+    gs.birthdays.lastCheckedDate = todayKey;
+    await gs.save().catch(() => {});
+
+    const guild = client.guilds.cache.get(gs.guildId);
+    if (!guild) continue;
+
+    const channel = guild.channels.cache.get(gs.birthdays.channelId);
+    if (!channel?.isTextBased()) continue;
+
+    const matches = await Birthday.find({ guildId: gs.guildId, month, day }).lean();
+    if (matches.length === 0) continue;
+
+    const mentions = matches.map(b => `<@${b.userId}>`).join(', ');
+    const embed = new EmbedBuilder()
+      .setColor(COLORS.INFO)
+      .setTitle('🎂  Happy Birthday!')
+      .setDescription(`Wish a very happy birthday to ${mentions}! 🎉`)
+      .setFooter({ text: 'F.R.I.D.A.Y  •  Birthday System' })
+      .setTimestamp();
+
+    await channel.send({ content: mentions, embeds: [embed] }).catch(() => {});
+
+    if (gs.birthdays.roleId) {
+      for (const b of matches) {
+        const member = await guild.members.fetch(b.userId).catch(() => null);
+        if (member) {
+          await member.roles.add(gs.birthdays.roleId, 'Birthday role').catch(() => {});
+        }
+      }
+    }
+  }
+}
+
+async function processDueReminders(client) {
+  const due = await Reminder.find({ sent: false, remindAt: { $lte: new Date() } }).limit(30);
+  for (const r of due) {
+    r.sent = true;
+    await r.save().catch(() => {});
+
+    const embed = new EmbedBuilder()
+      .setColor(COLORS.PRIMARY)
+      .setTitle('⏰  Reminder')
+      .setDescription(r.message)
+      .setFooter({ text: 'F.R.I.D.A.Y  •  Reminder System' })
+      .setTimestamp();
+
+    const channel = await client.channels.fetch(r.channelId).catch(() => null);
+    if (channel?.isTextBased()) {
+      await channel.send({ content: `<@${r.userId}>`, embeds: [embed] }).catch(() => {});
+    } else {
+      const user = await client.users.fetch(r.userId).catch(() => null);
+      if (user) await user.send({ embeds: [embed] }).catch(() => {});
+    }
+  }
+}
+
+function start(client) {
+  if (intervalHandle) return;
+  client.schedulerRunning = true;
+
+  const tick = async () => {
+    await processExpiredTempRoles(client).catch(() => {});
+    await processExpiredGiveaways(client).catch(() => {});
+    await processExpiredPolls(client).catch(() => {});
+    await processDueReminders(client).catch(() => {});
+    await processBirthdays(client).catch(() => {});
+  };
+
+  tick();
+  intervalHandle = setInterval(tick, 30_000);
+}
+
+function stop(client) {
+  if (intervalHandle) {
+    clearInterval(intervalHandle);
+    intervalHandle = null;
+  }
+  if (client) client.schedulerRunning = false;
+}
+
+module.exports = { start, stop };

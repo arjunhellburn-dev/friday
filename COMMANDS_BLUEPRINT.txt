@@ -1,0 +1,712 @@
+======================================================================
+  F.R.I.D.A.Y — COMPLETE COMMANDS BLUEPRINT
+======================================================================
+
+----------------------------------------------------------------------
+CATEGORY: COMMUNITY (20 commands)
+----------------------------------------------------------------------
+
+/autorole
+  Description : 🤖 Configure automatic roles assigned when new members join.
+  Subcommands :
+    * /autorole add — Add a role to auto-assign on join.
+        - role (Role, required): Role to auto-assign.
+        - target (String, optional): Apply to humans or bots (default: humans).
+    * /autorole remove — Remove a role from auto-assign.
+        - role (Role, required): Role to remove.
+        - target (String, optional): Target list (default: humans).
+    * /autorole toggle — Enable or disable auto-role.
+        - enabled (Boolean, required): Enable auto-role?
+    * /autorole list — Show current auto-role configuration.
+
+/birthday
+  Description : 🎂 Set and view server birthdays.
+  Subcommands :
+    * /birthday set — Set your birthday.
+        - month (Integer, required): Birth month (1-12).
+        - day (Integer, required): Birth day (1-31).
+        - year (Integer, optional): Optional birth year.
+    * /birthday remove — Remove your saved birthday.
+    * /birthday view — View your or another member's birthday.
+        - user (User, optional): Member to check.
+    * /birthday upcoming — List upcoming birthdays in this server.
+    * /birthday setup — Configure birthday announcement channel & role (Admin only).
+        - channel (Channel, required): Announcement channel.
+        - role (Role, optional): Optional birthday role.
+
+/branding
+  Description : 🎨 Customize server logo, banner, accent color, and bot profile.
+  Subcommands :
+    * /branding logo — Set custom server logo URL/image used in F.R.I.D.A.Y embeds & V2 cards.
+        - url (String, optional): Image URL.
+        - file (Attachment, optional): Or upload an image file.
+    * /branding banner — Set custom server banner URL/image used in F.R.I.D.A.Y embeds & V2 cards.
+        - url (String, optional): Image URL.
+        - file (Attachment, optional): Or upload an image file.
+    * /branding color — Set default accent hex color for this server.
+        - hex (String, required): Hex color (e.g. #5865F2).
+    * /branding footer — Set custom footer text for this server.
+        - text (String, required): Footer text.
+    * /branding view — Preview current server branding.
+    * /branding reset — Reset server branding to defaults.
+    * /branding bot-avatar — Set the bot global Discord avatar (Developer only).
+        - url (String, optional): Image URL.
+        - file (Attachment, optional): Or upload an image file.
+    * /branding bot-banner — Set the bot global Discord banner (Developer only).
+        - url (String, optional): Image URL.
+        - file (Attachment, optional): Or upload an image file.
+
+/buttonrole
+  Description : 🔘 Create and manage button-based self-assignable roles.
+  Subcommands :
+    * /buttonrole create — Create a new button role panel.
+        - title (String, required): Embed title.
+        - description (String, optional): Embed description.
+        - channel (Channel, optional): Channel to send in.
+    * /buttonrole add — Add a role button to an existing button role message.
+        - message_id (String, required): Message ID of the panel.
+        - role (Role, required): Role to toggle.
+        - label (String, optional): Button label.
+        - emoji (String, optional): Optional button emoji.
+        - style (String, optional): Button colour.
+    * /buttonrole remove — Remove a role button from a panel.
+        - message_id (String, required): Message ID of the panel.
+        - role (Role, required): Role to remove.
+    * /buttonrole list — List all button role panels in this server.
+
+/dropdownrole
+  Description : 📋 Create and manage dropdown (select menu) self-assignable roles.
+  Subcommands :
+    * /dropdownrole create — Create a new dropdown role menu.
+        - title (String, required): Embed title.
+        - description (String, optional): Embed description.
+        - channel (Channel, optional): Channel to send in.
+    * /dropdownrole add — Add a role option to an existing dropdown menu.
+        - message_id (String, required): Message ID of the dropdown menu.
+        - role (Role, required): Role to include.
+        - label (String, optional): Option label.
+        - description (String, optional): Option description.
+        - emoji (String, optional): Optional emoji.
+    * /dropdownrole remove — Remove a role option from a dropdown menu.
+        - message_id (String, required): Message ID of the dropdown menu.
+        - role (Role, required): Role to remove.
+    * /dropdownrole list — List all dropdown role menus in this server.
+
+/embed
+  Description : 📝 Create, edit, and manage custom embeds & templates.
+  Subcommands :
+    * /embed create — Send a custom embed to a channel.
+        - title (String, required): Embed title.
+        - description (String, required): Embed description.
+        - channel (Channel, optional): Target channel (defaults to current).
+        - color (String, optional): Hex color (e.g. #5865F2).
+        - image (String, optional): Large image/banner URL.
+        - thumbnail (String, optional): Thumbnail image URL.
+        - footer (String, optional): Custom footer text.
+    * /embed edit — Edit an existing embed sent by F.R.I.D.A.Y.
+        - message_id (String, required): Message ID to edit.
+        - title (String, optional): New title.
+        - description (String, optional): New description.
+        - color (String, optional): New hex color.
+        - channel (Channel, optional): Channel containing the message.
+    * /embed save-template — Save a reusable embed template.
+        - name (String, required): Template name.
+        - title (String, required): Embed title.
+        - description (String, required): Embed description.
+        - color (String, optional): Hex color.
+        - image (String, optional): Image URL.
+        - thumbnail (String, optional): Thumbnail URL.
+        - footer (String, optional): Footer text.
+    * /embed send-template — Send a saved embed template.
+        - name (String, required): Template name.
+        - channel (Channel, optional): Target channel.
+    * /embed list-templates — List all saved embed templates.
+
+/giveaway
+  Description : 🎉 Start and manage server giveaways.
+  Subcommands :
+    * /giveaway start — Start a new giveaway.
+        - prize (String, required): What are you giving away?
+        - duration (String, required): Duration (e.g. 10m, 2h, 3d).
+        - winners (Integer, optional): Number of winners (default 1).
+        - channel (Channel, optional): Channel to host in (defaults to current).
+    * /giveaway end — End an active giveaway immediately.
+        - message_id (String, required): Giveaway message ID.
+    * /giveaway reroll — Reroll winners for an ended giveaway.
+        - message_id (String, required): Giveaway message ID.
+    * /giveaway list — List active giveaways in this server.
+
+/invite
+  Description : 📨 View invite statistics for yourself or another member.
+  Options     :
+    - user (User, optional): Member to check (defaults to you).
+
+/invites
+  Description : 🏆 View the server invite leaderboard.
+  Options     :
+    - page (Integer, optional): Page number (1-based).
+
+/jointocreate
+  Description : 🎙️ Configure Join-to-Create temporary voice channels & interface.
+  Subcommands :
+    * /jointocreate setup — Set the trigger voice channel and category.
+        - channel (Channel, required): Voice channel users join to create a temp VC.
+        - category (Channel, optional): Category for created VCs.
+        - name_template (String, optional): Name template (use {user} for member name). Default: {user}'s VC
+        - user_limit (Integer, optional): Default user limit (0 = unlimited).
+    * /jointocreate interface — Post the 16-button VC management interface in a text channel.
+        - channel (Channel, optional): Text channel to post the interface in (defaults to current).
+    * /jointocreate disable — Disable Join-to-Create temporary voice channels.
+    * /jointocreate status — Show current Join-to-Create configuration.
+
+/poll
+  Description : 📊 Create and manage interactive polls.
+  Subcommands :
+    * /poll create — Create a new poll.
+        - question (String, required): Poll question.
+        - options (String, required): Comma-separated options (2 to 10).
+        - duration (String, optional): Optional duration (e.g. 1h, 1d).
+        - multiple (Boolean, optional): Allow users to select multiple options?
+    * /poll end — End an active poll early (Manage Messages).
+        - message_id (String, required): Message ID of the poll.
+
+/prefix
+  Description : ⌨️ View or customize the bot text command prefix for this server.
+  Subcommands :
+    * /prefix view — Show the current server prefix.
+    * /prefix set — Set a custom prefix (Manage Server required).
+        - new_prefix (String, required): New prefix (1-5 characters, no spaces).
+    * /prefix reset — Reset the prefix back to default (!).
+
+/reactionrole
+  Description : ✨ Manage emoji reaction roles on messages.
+  Subcommands :
+    * /reactionrole add — Bind an emoji reaction on a message to a role.
+        - message_id (String, required): Target message ID.
+        - emoji (String, required): Emoji to react with.
+        - role (Role, required): Role to assign.
+        - channel (Channel, optional): Channel containing the message (defaults to current).
+    * /reactionrole remove — Remove a reaction role binding from a message.
+        - message_id (String, required): Target message ID.
+        - emoji (String, required): Emoji to unbind.
+    * /reactionrole list — List all reaction roles configured in this server.
+
+/rolepanel
+  Description : 🎛️ Create and manage customised self-assignable role panels.
+  Subcommands :
+    * /rolepanel create — Create a new role panel embed.
+        - title (String, required): Panel title.
+        - description (String, optional): Panel description.
+        - color (String, optional): Hex color (e.g. #5865F2).
+        - channel (Channel, optional): Target channel.
+    * /rolepanel add — Add a role to an existing role panel.
+        - message_id (String, required): Panel message ID.
+        - role (Role, required): Role to add.
+        - label (String, optional): Button label.
+        - emoji (String, optional): Optional emoji.
+        - description (String, optional): Optional description shown in embed.
+    * /rolepanel remove — Remove a role from a role panel.
+        - message_id (String, required): Panel message ID.
+        - role (Role, required): Role to remove.
+    * /rolepanel list — List all role panels in this server.
+
+/starboard
+  Description : ⭐ Configure the server starboard.
+  Subcommands :
+    * /starboard setup — Configure starboard channel, threshold, and emoji.
+        - channel (Channel, required): Starboard channel.
+        - threshold (Integer, optional): Stars required (default 3).
+        - emoji (String, optional): Reaction emoji (default ⭐).
+        - selfstar (Boolean, optional): Allow authors to star their own messages?
+    * /starboard toggle — Enable or disable the starboard.
+        - enabled (Boolean, required): Enable starboard?
+    * /starboard status — View current starboard settings.
+
+/suggest
+  Description : 💡 Submit and manage server suggestions.
+  Subcommands :
+    * /suggest submit — Submit a new suggestion.
+        - idea (String, required): Your suggestion.
+    * /suggest setup — Set the suggestions channel (Admin only).
+        - channel (Channel, required): Channel for suggestions.
+    * /suggest approve — Approve a suggestion (Manage Server).
+        - id (Integer, required): Suggestion ID.
+        - reason (String, optional): Optional staff note.
+    * /suggest deny — Deny a suggestion (Manage Server).
+        - id (Integer, required): Suggestion ID.
+        - reason (String, optional): Optional staff note.
+    * /suggest consider — Mark a suggestion as under consideration (Manage Server).
+        - id (Integer, required): Suggestion ID.
+        - reason (String, optional): Optional staff note.
+
+/temprole
+  Description : ⏳ Assign and manage temporary roles with automatic expiration.
+  Subcommands :
+    * /temprole assign — Assign a role to a member for a limited duration.
+        - user (User, required): Target member.
+        - role (Role, required): Role to assign.
+        - duration (String, required): Duration (e.g. 30m, 2h, 7d).
+        - reason (String, optional): Reason for assignment.
+    * /temprole revoke — Remove an active temporary role early.
+        - user (User, required): Target member.
+        - role (Role, required): Role to revoke.
+    * /temprole list — List active temporary roles in this server.
+
+/ticket
+  Description : 🎫 Manage the server ticket system.
+  Subcommands :
+    * /ticket setup — Configure ticket category, support role, and log channel (Admin only).
+        - category (Channel, required): Category for ticket channels.
+        - support_role (Role, required): Support staff role.
+        - log_channel (Channel, optional): Channel for ticket transcripts/logs.
+    * /ticket panel — Send a ticket creation panel in a channel (Admin only).
+        - channel (Channel, optional): Channel to post the panel in.
+        - title (String, optional): Panel title.
+        - description (String, optional): Panel description.
+    * /ticket open — Open a new support ticket.
+        - topic (String, optional): Topic of your ticket.
+    * /ticket close — Close the current ticket channel.
+    * /ticket claim — Claim the current ticket.
+    * /ticket add — Add a user to the current ticket.
+        - user (User, required): User to add.
+    * /ticket remove — Remove a user from the current ticket.
+        - user (User, required): User to remove.
+    * /ticket rename — Rename the current ticket channel.
+        - name (String, required): New channel name.
+
+/v2panel
+  Description : 🧩 Send a modern Discord Components V2 UI card.
+  Subcommands :
+    * /v2panel send — Build and send a Components V2 card to a channel.
+        - title (String, required): Card heading.
+        - body (String, required): Markdown body content.
+        - channel (Channel, optional): Target channel.
+        - color (String, optional): Hex accent color (e.g. #5865F2).
+        - thumbnail (String, optional): Thumbnail image URL.
+        - banner (String, optional): Banner image URL.
+        - footer (String, optional): Footer text.
+        - button_label (String, optional): Optional link button label.
+        - button_url (String, optional): Optional link button URL (https://...).
+
+/welcome
+  Description : 👋 Configure welcome messages and Components V2 welcome cards.
+  Subcommands :
+    * /welcome setup — Configure the welcome channel, style, and text.
+        - channel (Channel, required): Channel for welcome messages.
+        - use_v2 (Boolean, optional): Use Components V2 card layout instead of classic embed? (Default: false)
+        - title (String, optional): Title ({user}, {server}, {memberCount}, {inviter}).
+        - description (String, optional): Body text with placeholders.
+        - color (String, optional): Hex accent color (e.g. #5865F2).
+        - banner_url (String, optional): Optional welcome banner image URL.
+        - show_thumbnail (Boolean, optional): Show new member avatar thumbnail?
+        - dm_enabled (Boolean, optional): Also DM new members?
+        - dm_message (String, optional): DM welcome message text.
+    * /welcome toggle — Enable or disable welcome messages.
+        - enabled (Boolean, required): Enable welcome messages?
+    * /welcome test — Send a test welcome message using your account.
+    * /welcome status — View current welcome configuration.
+
+----------------------------------------------------------------------
+CATEGORY: DEVELOPER (9 commands)
+----------------------------------------------------------------------
+
+/botservers
+  Description : 🌐 List all servers the bot is in or leave a server (Developer only).
+  Subcommands :
+    * /botservers list — View paginated list of guilds.
+        - page (Integer, optional): Page number (1-based).
+    * /botservers leave — Make the bot leave a specific guild.
+        - guild_id (String, required): Guild ID to leave.
+
+/broadcast
+  Description : 📢 Broadcast an announcement to all servers or a specific guild (Developer only).
+  Options     :
+    - title (String, required): Announcement title.
+    - message (String, required): Announcement body.
+    - guild_id (String, optional): Optional specific Guild ID to target.
+
+/devstats
+  Description : 📊 View bot runtime, memory, and database statistics (Developer only).
+
+/diagnostics
+  Description : 🩺 Run live bot health, DB latency, and permission diagnostics (Developer only).
+
+/errorlogs
+  Description : 🪵 View or clear recent bot error logs (Developer only).
+  Subcommands :
+    * /errorlogs view — View recent captured errors.
+        - limit (Integer, optional): Number of errors to show (1-15).
+    * /errorlogs clear — Clear all stored error logs.
+
+/grantpremium
+  Description : 💎 Grant premium status to a guild (Developer only).
+  Options     :
+    - guild_id (String, required): Target Discord Guild ID.
+    - tier (String, optional): Premium tier.
+    - duration (String, optional): Duration (e.g. 30d, 365d). Leave blank for lifetime.
+    - notes (String, optional): Optional admin note.
+
+/maintenance
+  Description : 🔧 Manage global bot maintenance mode (Developer only).
+  Subcommands :
+    * /maintenance enable — Enable global maintenance mode.
+        - reason (String, optional): Message shown to users during maintenance.
+    * /maintenance disable — Disable global maintenance mode.
+    * /maintenance status — Check the current maintenance mode status.
+
+/reload
+  Description : ♻️ Hot-reload commands or events without restarting (Developer only).
+  Options     :
+    - target (String, required): What to reload.
+
+/revokepremium
+  Description : 🚫 Revoke premium status from a guild (Developer only).
+  Options     :
+    - guild_id (String, required): Target Discord Guild ID.
+
+----------------------------------------------------------------------
+CATEGORY: ECONOMY (7 commands)
+----------------------------------------------------------------------
+
+/cash
+  Description : 💰 Check your balance, deposit to bank, or withdraw coins.
+  Subcommands :
+    * /cash balance — Check your wallet and bank balance.
+        - user (User, optional): Optional user to check.
+    * /cash deposit — Deposit coins from your wallet into your bank.
+        - amount (Integer, required): Amount to deposit.
+    * /cash withdraw — Withdraw coins from your bank into your wallet.
+        - amount (Integer, required): Amount to withdraw.
+
+/coinflip
+  Description : 🪙 Flip a coin and bet coins on Heads or Tails!
+  Options     :
+    - bet (Integer, required): Amount to bet.
+    - side (String, required): Choose Heads or Tails.
+
+/daily
+  Description : 🎁 Claim your daily coins and build a streak!
+
+/economyrules
+  Description : 📜 View the F.R.I.D.A.Y Bank Terms & Economy Rules.
+
+/profile
+  Description : 👤 Create or view your economy profile and stats.
+  Options     :
+    - user (User, optional): Member to view (defaults to you).
+
+/slot
+  Description : 🎰 Spin the slot machine and win up to 5x your bet!
+  Options     :
+    - bet (Integer, required): Amount to bet.
+
+/transfer
+  Description : 💸 Transfer coins from your wallet to another member.
+  Options     :
+    - user (User, required): Recipient member.
+    - amount (Integer, required): Amount of coins to send.
+
+----------------------------------------------------------------------
+CATEGORY: MODERATION (18 commands)
+----------------------------------------------------------------------
+
+/antinuke
+  Description : 🛡️  Configure the Anti-Nuke server protection system.
+  Subcommands :
+    * /antinuke enable — Enable the anti-nuke system.
+    * /antinuke disable — Disable the anti-nuke system.
+    * /antinuke status — Show the current anti-nuke configuration.
+    * /antinuke punishment — Set what happens to a detected attacker.
+        - type (String, required): Punishment type.
+    * /antinuke whitelist — Manage trusted users who bypass anti-nuke.
+        - add (Subcommand, optional): Add a user to the whitelist.
+        - remove (Subcommand, optional): Remove a user from the whitelist.
+    * /antinuke threshold — Adjust how many actions in a time window trigger a response.
+        - action (String, required): Which action type to configure.
+        - count (Integer, required): Number of actions to trigger on.
+        - window_seconds (Integer, optional): Time window in seconds (default 10).
+    * /antinuke logchannel — Set a dedicated channel for anti-nuke alerts.
+        - channel (Channel, optional): Text channel for alerts. Leave blank to use the server's mod-log.
+
+/antispam
+  Description : 🚫  Configure the Anti-Spam message protection system.
+  Subcommands :
+    * /antispam enable — Enable anti-spam protection.
+    * /antispam disable — Disable anti-spam protection.
+    * /antispam status — Show the current anti-spam configuration.
+    * /antispam threshold — Tune a spam detection threshold.
+        - type (String, required): Which spam type to configure.
+        - value (Integer, required): Threshold count (e.g. 7 messages, 5 mentions).
+        - window_seconds (Integer, optional): Time window in seconds (only for rate-based types).
+    * /antispam whitelist — Manage users who bypass spam checks.
+        - add (Subcommand, optional): Whitelist a user.
+        - remove (Subcommand, optional): Remove a user from the whitelist.
+    * /antispam exempt — Exempt channels or roles from spam checks.
+        - channel (Subcommand, optional): Toggle a channel's exemption.
+        - role (Subcommand, optional): Toggle a role's exemption (all members with this role bypass checks).
+    * /antispam logchannel — Set a dedicated log channel for anti-spam actions.
+        - channel (Channel, optional): Channel for spam logs. Leave blank for default mod-log.
+    * /antispam invites — Toggle whether Discord invite links are flagged as spam.
+        - enabled (Boolean, required): true = flag invites, false = allow them.
+
+/ban
+  Description : 🔨  Ban a member from the server.
+  Options     :
+    - user (User, required): The member to ban.
+    - reason (String, optional): The reason for the ban (shown in mod log and DM).
+    - duration (String, optional): Ban duration, e.g. 1h, 2d, 1w. Leave blank for permanent.
+    - delete_messages (Integer, optional): Days of message history to purge (0–7). Default: 0.
+
+/blacklist
+  Description : 🔇  Configure the Word Blacklist content filter.
+  Subcommands :
+    * /blacklist enable — Enable the word blacklist filter.
+    * /blacklist disable — Disable the word blacklist filter.
+    * /blacklist status — Show the blacklist configuration summary.
+    * /blacklist add — Add a word or pattern to the blacklist.
+        - pattern (String, required): The word, phrase, wildcard (*/?), or regex to block.
+        - type (String, optional): How the pattern is matched (default: contains).
+        - severity (String, optional): What punishment to apply when the pattern is matched (default: warn).
+        - mute_minutes (Integer, optional): Duration of the mute (only applies when severity = mute). Default: 10 min.
+        - reason (String, optional): Custom reason to log when this pattern is matched.
+    * /blacklist remove — Remove a pattern from the blacklist by its ID.
+        - id (String, required): The MongoDB _id shown in /blacklist list.
+    * /blacklist list — View all blacklisted patterns.
+        - page (Integer, optional): Page number (default: 1).
+    * /blacklist whitelist — Users who bypass the word blacklist.
+        - add (Subcommand, optional): Whitelist a user.
+        - remove (Subcommand, optional): Remove a user from the whitelist.
+    * /blacklist exempt — Channels/roles exempt from word filter.
+        - channel (Subcommand, optional): Toggle a channel exemption.
+        - role (Subcommand, optional): Toggle a role exemption.
+    * /blacklist logchannel — Set a dedicated log channel for blacklist violations.
+        - channel (Channel, optional): Log channel. Leave blank for default mod-log.
+    * /blacklist deletemessages — Toggle whether matching messages are automatically deleted.
+        - enabled (Boolean, required): true = delete, false = keep message.
+
+/clear
+  Description : 🗑️  Bulk-delete recent messages from this channel.
+  Options     :
+    - amount (Integer, required): Number of messages to delete (2–100).
+    - user (User, optional): Only delete messages from this specific user.
+
+/friend
+  Description : 🤝  Give or remove the Friend role from a member.
+  Options     :
+    - user (User, required): The member to give or remove the Friend role from.
+
+/girl
+  Description : 💜  Give or remove the Girl role from a member.
+  Options     :
+    - user (User, required): The member to give or remove the Girl role from.
+
+/guest
+  Description : 👋  Give or remove the Guest role from a member.
+  Options     :
+    - user (User, required): The member to give or remove the Guest role from.
+
+/kick
+  Description : 👢  Kick a member from the server.
+  Options     :
+    - user (User, required): The member to kick.
+    - reason (String, optional): The reason for the kick.
+
+/lock
+  Description : 🔒  Prevent @everyone from sending messages in a channel.
+  Options     :
+    - channel (Channel, optional): Channel to lock. Defaults to the current channel.
+    - reason (String, optional): Why are you locking this channel?
+
+/mute
+  Description : 🔇  Timeout (mute) a member for a specified duration (max 28 days).
+  Options     :
+    - user (User, required): The member to mute.
+    - duration (String, required): How long to mute them, e.g. 30m, 2h, 7d. Maximum 28d.
+    - reason (String, optional): The reason for the mute.
+
+/staff
+  Description : 🛡️  Give or remove the Staff role from a member.
+  Options     :
+    - user (User, required): The member to give or remove the Staff role from.
+
+/unban
+  Description : ✅  Remove a ban from a user by their user ID.
+  Options     :
+    - user_id (String, required): The 18-digit Discord user ID of the banned user.
+    - reason (String, optional): Reason for the unban.
+
+/unlock
+  Description : 🔓  Restore @everyone's ability to send messages in a channel.
+  Options     :
+    - channel (Channel, optional): Channel to unlock. Defaults to the current channel.
+    - reason (String, optional): Why are you unlocking this channel?
+
+/unmute
+  Description : 🔊  Remove a timeout from a member.
+  Options     :
+    - user (User, required): The member to unmute.
+    - reason (String, optional): The reason for removing the timeout.
+
+/vip
+  Description : ⭐  Give or remove the VIP role from a member.
+  Options     :
+    - user (User, required): The member to give or remove the VIP role from.
+
+/warn
+  Description : ⚠️  Issue a formal warning to a member.
+  Options     :
+    - user (User, required): The member to warn.
+    - reason (String, required): The reason for the warning.
+
+/warnings
+  Description : 📋  View the infraction history for a user.
+  Options     :
+    - user (User, required): The member whose history to view.
+
+----------------------------------------------------------------------
+CATEGORY: PROTECTION (1 commands)
+----------------------------------------------------------------------
+
+/antilink
+  Description : 🔗  Configure the Anti-Link URL filtering system.
+  Subcommands :
+    * /antilink enable — Enable URL filtering in this server.
+    * /antilink disable — Disable URL filtering in this server.
+    * /antilink status — Show the current anti-link configuration.
+    * /antilink mode — Choose how URLs are evaluated.
+        - mode (String, required): The operating mode.
+    * /antilink punishment — Set what happens to a member who posts a blocked link.
+        - type (String, required): The action to take after deleting the message.
+        - mute_minutes (Integer, optional): Mute duration in minutes (only applies when type is "mute").
+    * /antilink notify — Toggle whether the bot DMs users when their link is removed.
+        - enabled (Boolean, required): true = DM the user with an explanation, false = silent removal.
+    * /antilink embeds — Toggle whether Discord link-preview embeds are also inspected.
+        - enabled (Boolean, required): true = inspect embed URLs, false = text content only.
+    * /antilink logchannel — Set a dedicated channel for anti-link logs.
+        - channel (Channel, optional): The channel for logs. Leave blank to use the server's default mod-log.
+    * /antilink allow — Manage the list of always-permitted domains (used in whitelist mode).
+        - add (Subcommand, optional): Permit a domain. Subdomains are automatically included.
+        - remove (Subcommand, optional): Remove a domain from the allow-list.
+        - list (Subcommand, optional): Show all currently allowed domains.
+    * /antilink block — Manage the list of always-blocked domains (used in blacklist mode).
+        - add (Subcommand, optional): Block a domain. Subdomains are automatically included.
+        - remove (Subcommand, optional): Remove a domain from the block-list.
+        - list (Subcommand, optional): Show all currently blocked domains.
+    * /antilink whitelist — Manage users who are completely exempt from link filtering.
+        - add (Subcommand, optional): Exempt a user from link checks.
+        - remove (Subcommand, optional): Remove a user's link exemption.
+    * /antilink exempt — Toggle channel or role exemptions from link filtering.
+        - channel (Subcommand, optional): Toggle a channel's exemption (e.g. a #resources channel).
+        - role (Subcommand, optional): Toggle a role's exemption (all members with this role may post links).
+
+----------------------------------------------------------------------
+CATEGORY: ROLES (1 commands)
+----------------------------------------------------------------------
+
+/roleconfig
+  Description : ⚙️  Configure the Role Giving system (Admin only).
+  Subcommands :
+    * /roleconfig set — Assign a Discord role to a category.
+        - category (String, required): Which category to configure.
+        - role (Role, required): The Discord role to assign to this category.
+    * /roleconfig unset — Remove the role mapping for a category.
+        - category (String, required): Which category to clear.
+    * /roleconfig status — Show all current role category mappings.
+    * /roleconfig permission — Set the minimum role position required to use role-giving commands.
+        - position (Integer, required): Minimum role position (0 = everyone, higher = more restrictive).
+    * /roleconfig logging — Toggle whether role assignments are logged to the mod-log channel.
+        - enabled (Boolean, required): true = log all role changes, false = silent.
+
+----------------------------------------------------------------------
+CATEGORY: UTILITY (9 commands)
+----------------------------------------------------------------------
+
+/chatcount
+  Description : 💬 Track message counts and view the server chat leaderboard.
+  Subcommands :
+    * /chatcount view — View your or another member's message count.
+        - user (User, optional): Member to check.
+    * /chatcount lb — View the server message count leaderboard.
+    * /chatcount set — Enable or disable chat counting (Manage Server).
+        - enabled (Boolean, required): Enable chat tracking?
+    * /chatcount reset — Reset message counts for a user or the entire server (Manage Server).
+        - user (User, optional): User to reset (leave blank to reset all).
+
+/clone
+  Description : 😎 Clone a custom emoji from another server into this server.
+  Options     :
+    - emoji (String, required): Custom emoji (e.g. <:name:id> or <a:name:id>) or image URL.
+    - name (String, optional): Optional name for the cloned emoji.
+
+/guessthenumber
+  Description : 🔢 Start or stop a Guess the Number game in this channel.
+  Subcommands :
+    * /guessthenumber start — Start a number guessing game.
+        - min (Integer, optional): Minimum number (default 1).
+        - max (Integer, optional): Maximum number (default 100).
+        - reward (Integer, optional): Coin reward for winner (default 150, 0 = no reward).
+    * /guessthenumber stop — Stop the active guessing game (Manage Messages).
+
+/help
+  Description : 📖 Browse all F.R.I.D.A.Y commands by category or inspect a specific command.
+  Options     :
+    - command (String, optional): Optional command name to inspect in detail.
+
+/reminder
+  Description : ⏰ Create, view, or cancel scheduled personal reminders.
+  Subcommands :
+    * /reminder set — Schedule a new reminder.
+        - time (String, required): When to remind you (e.g. 10m, 2h, 1d).
+        - message (String, required): What to remind you about.
+    * /reminder list — List your pending reminders.
+    * /reminder cancel — Cancel a pending reminder by its ID.
+        - id (String, required): Reminder ID from /reminder list.
+
+/server
+  Description : 🏰 View server information, icon/avatar, or banner.
+  Subcommands :
+    * /server info — Show detailed server statistics.
+    * /server avatar — Display the server icon in full resolution.
+    * /server banner — Display the server banner image.
+
+/setalias
+  Description : 🔀 Create or manage custom per-server aliases for prefix commands.
+  Subcommands :
+    * /setalias add — Create a custom alias for a built-in prefix command.
+        - alias (String, required): Alias name (e.g. "p", "sinfo").
+        - command (String, required): Target prefix command.
+    * /setalias remove — Remove an existing alias.
+        - alias (String, required): Alias name to remove.
+    * /setalias list — List all custom command aliases in this server.
+
+/setchatchannel
+  Description : 🤖 Set a channel where F.R.I.D.A.Y responds conversationally to messages.
+  Subcommands :
+    * /setchatchannel set — Set the chatbot channel.
+        - channel (Channel, required): Text channel for F.R.I.D.A.Y chat.
+    * /setchatchannel disable — Disable the chatbot channel.
+    * /setchatchannel status — View the current chatbot channel.
+
+/skipprefix
+  Description : ⏩ Mark channels where the bot prefix is implied (no prefix needed).
+  Subcommands :
+    * /skipprefix add — Allow prefix commands without typing the prefix in a channel.
+        - channel (Channel, required): Target text channel.
+    * /skipprefix remove — Remove a channel from skip-prefix mode.
+        - channel (Channel, required): Target text channel.
+    * /skipprefix list — List channels with skip-prefix enabled.
+
+----------------------------------------------------------------------
+PREFIX COMMANDS (Default prefix: ! — configurable via /prefix set)
+----------------------------------------------------------------------
+  <prefix>ping              — Check WebSocket and roundtrip latency
+  <prefix>help              — Interactive category dropdown help embed
+  <prefix>prefix            — Display current server prefix
+  <prefix>stats             — Show bot uptime, guilds, commands, and ping
+  <prefix>serverinfo        — Display server information (V2 Card)
+  <prefix>userinfo [@user]  — Display member account & role info (V2 Card)
+  <prefix>clear <1-100>     — Bulk delete messages (Manage Messages)
+  @F.R.I.D.A.Y              — Mention the bot to view the current server prefix
+
+Total Slash Commands: 65
+======================================================================

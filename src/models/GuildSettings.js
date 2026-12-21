@@ -99,6 +99,86 @@ const GuildSettingsSchema = new Schema(
       type:    RoleGivingSchema,
       default: () => ({}),
     },
+
+    // ── Community Management configurations ───────────────
+    tickets: {
+      enabled:        { type: Boolean, default: false },
+      categoryId:     { type: String,  default: null },
+      logChannelId:   { type: String,  default: null },
+      supportRoleId:  { type: String,  default: null },
+      panelChannelId: { type: String,  default: null },
+      ticketCount:    { type: Number,  default: 0 },
+    },
+
+    autoRole: {
+      enabled:      { type: Boolean,  default: false },
+      humanRoleIds: { type: [String], default: [] },
+      botRoleIds:   { type: [String], default: [] },
+    },
+
+    suggestions: {
+      enabled:      { type: Boolean, default: false },
+      channelId:    { type: String,  default: null },
+      logChannelId: { type: String,  default: null },
+      count:        { type: Number,  default: 0 },
+    },
+
+    starboard: {
+      enabled:   { type: Boolean, default: false },
+      channelId: { type: String,  default: null },
+      threshold: { type: Number,  default: 3 },
+      emoji:     { type: String,  default: '⭐' },
+      selfStar:  { type: Boolean, default: false },
+    },
+
+    birthdays: {
+      enabled:         { type: Boolean, default: false },
+      channelId:       { type: String,  default: null },
+      roleId:          { type: String,  default: null },
+      lastCheckedDate: { type: String,  default: null }, // YYYY-MM-DD
+    },
+
+    joinToCreate: {
+      enabled:          { type: Boolean, default: false },
+      triggerChannelId: { type: String,  default: null },
+      categoryId:       { type: String,  default: null },
+      defaultName:      { type: String,  default: "{user}'s VC" },
+      userLimit:        { type: Number,  default: 0 },
+    },
+
+    // ── Custom Prefix ─────────────────────────────────────
+    prefix: {
+      type:    String,
+      default: '!',
+    },
+
+    // ── Welcome System ────────────────────────────────────
+    welcome: {
+      enabled:       { type: Boolean, default: false },
+      channelId:     { type: String,  default: null },
+      useV2:         { type: Boolean, default: false },
+      title:         { type: String,  default: 'Welcome to {server}!' },
+      description:   { type: String,  default: 'Hey {user}, welcome to **{server}**! You are member **#{memberCount}**.' },
+      color:         { type: String,  default: '#5865F2' },
+      bannerUrl:     { type: String,  default: null },
+      showThumbnail: { type: Boolean, default: true },
+      dmEnabled:     { type: Boolean, default: false },
+      dmMessage:     { type: String,  default: 'Welcome to **{server}**, {user.name}! Enjoy your stay.' },
+    },
+
+    // ── Custom Logo & Banner (Per-Guild Branding) ─────────
+    branding: {
+      logoUrl:     { type: String, default: null },
+      bannerUrl:   { type: String, default: null },
+      accentColor: { type: String, default: '#5865F2' },
+      footerText:  { type: String, default: 'F.R.I.D.A.Y' },
+    },
+
+    // ── Extras & Utilities ────────────────────────────────
+    chatCountEnabled:   { type: Boolean,  default: true },
+    skipPrefixChannels: { type: [String], default: [] },
+    commandAliases:     { type: Map, of: String, default: {} },
+    chatChannelId:      { type: String,   default: null },
   },
   { timestamps: true }
 );

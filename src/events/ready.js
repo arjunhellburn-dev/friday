@@ -14,14 +14,20 @@
 
 const chalk = require('chalk');
 const { ActivityType } = require('discord.js');
+const { cacheAllGuilds } = require('../services/inviteService');
+const schedulerService = require('../services/schedulerService');
 
 module.exports = {
   name:  'ready',
   once:  true,
 
-  execute(client) {
+  async execute(client) {
     console.log(chalk.green.bold(`\n  ✔  F.R.I.D.A.Y is online as ${client.user.tag}`));
     console.log(chalk.cyan(`  ↳  Watching ${client.guilds.cache.size} guild(s)\n`));
+
+    // Cache invites for Invite Tracker and start background scheduler
+    await cacheAllGuilds(client).catch(() => {});
+    schedulerService.start(client);
 
     // Set a rotating presence so the bot looks alive in the
     // member list.  We cycle through a few statuses every 30s.
