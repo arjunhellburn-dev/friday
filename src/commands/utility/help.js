@@ -15,11 +15,11 @@ const config = require('../../config');
 const CATEGORY_META = {
   overview:   { label: 'Overview',              emoji: config.emoji.catOverview,   description: 'Bot summary, prefix info, and category guide' },
   economy:    { label: 'Economy',               emoji: config.emoji.catEconomy,    description: 'Profile, cash, daily, transfer, coinflip, slots & rules' },
-  community:  { label: 'Community Management',  emoji: config.emoji.catCommunity,  description: 'Tickets, roles, invites, polls, giveaways, welcome & branding' },
-  moderation: { label: 'Moderation',            emoji: config.emoji.catModeration, description: 'Ban, kick, mute, warn, clear, lock, antinuke & antispam' },
+  community:  { label: 'Community Management',  emoji: config.emoji.catCommunity,  description: 'Tickets, verification, staff, logs, backups, giveaways & branding' },
+  moderation: { label: 'Moderation',            emoji: config.emoji.catModeration, description: 'Ban, kick, mute, warn, case, slowmode, lockdown, antinuke & antispam' },
   protection: { label: 'Protection',            emoji: config.emoji.catProtection, description: 'Anti-link and server protection filters' },
   roles:      { label: 'Role Config',           emoji: config.emoji.catRoles,      description: 'Configure staff/VIP/friend/guest/girl shorthand roles' },
-  utility:    { label: 'Extras & Utilities',    emoji: config.emoji.catUtility,    description: 'Help, clone, chatcount, reminder, server, games & aliases' },
+  utility:    { label: 'Extras & Utilities',    emoji: config.emoji.catUtility,    description: 'Help, afk, snipe, clone, chatcount, reminder, server & aliases' },
   developer:  { label: 'Developer & Owner',     emoji: config.emoji.catDeveloper,  description: 'Bot maintenance, reload, broadcast, premium & diagnostics' },
 };
 
@@ -80,7 +80,7 @@ async function buildHelpPayload({ client, guild, user, categoryKey = 'overview' 
     embed.setDescription(
       `Welcome <@${user.id}>! Use the dropdown menu below to browse commands by category.\n\n` +
       `⚡ **Slash Commands:** \`${totalVisible}\` available\n` +
-      `⌨️ **Server Prefix:** \`${prefix}\` (try \`${prefix}help\`, \`${prefix}ping\`, \`${prefix}serverinfo\`)\n` +
+      `${config.emoji.prefix || '⌨️'} **Server Prefix:** \`${prefix}\` (try \`${prefix}help\`, \`${prefix}ping\`, \`${prefix}serverinfo\`)\n` +
       `🔍 **Command Details:** \`/help command:<name>\``
     );
 
@@ -88,7 +88,7 @@ async function buildHelpPayload({ client, guild, user, categoryKey = 'overview' 
       const m = CATEGORY_META[cat] || { label: cat, emoji: '📁', description: '' };
       embed.addFields({
         name: `${m.emoji}  ${m.label} (${cmds.length})`,
-        value: cmds.slice(0, 12).map(c => `\`/${c.data.name}\``).join(', ') + (cmds.length > 12 ? ` *+${cmds.length - 12} more*` : ''),
+        value: cmds.slice(0, 28).map(c => `\`/${c.data.name}\``).join(', ') + (cmds.length > 28 ? ` *+${cmds.length - 28} more*` : ''),
         inline: false,
       });
     }
