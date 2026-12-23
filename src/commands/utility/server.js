@@ -46,7 +46,7 @@ module.exports = {
         { name: '📅 Created', value: `<t:${createdTs}:R>`, inline: true },
         { name: '👥 Members', value: `**${g.memberCount}**`, inline: true },
         { name: '💬 Channels', value: `${textCount} text • ${voiceCount} voice`, inline: true },
-        { name: '🎭 Roles / Emojis', value: `${g.roles.cache.size} roles • ${g.emojis.cache.size} emojis`, inline: true },
+        { name: '🎭 Roles / Emojis', value: `${g.roles.cache.size} roles • ${g.emojis?.cache?.size ?? 0} emojis`, inline: true },
         { name: '🚀 Boost Level', value: `Tier ${g.premiumTier} (${g.premiumSubscriptionCount ?? 0} boosts)`, inline: true }
       )
       .setFooter({ text: branding.footerText || 'F.R.I.D.A.Y' })

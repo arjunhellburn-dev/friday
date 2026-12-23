@@ -106,7 +106,7 @@ module.exports = {
       const messageId = interaction.options.getString('message_id').trim();
       const channel = interaction.options.getChannel('channel') || interaction.channel;
       const msg = await channel.messages.fetch(messageId).catch(() => null);
-      if (!msg || msg.author.id !== interaction.client.user.id) {
+      if (!msg || msg.author?.id !== interaction.client.user.id) {
         return interaction.reply({ embeds: [errorEmbed('Not Found', 'Could not find a message sent by me with that ID.')], ephemeral: true });
       }
 
