@@ -3,5 +3,6 @@ dist/
 build/
 .env
 .env.local
+.repo-sync/
 *.log
 .DS_Store

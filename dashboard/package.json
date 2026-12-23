@@ -10,7 +10,9 @@
     "build": "npm --prefix server run build && npm --prefix client run build",
     "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
     "start": "npm --prefix server run start",
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "sync:push": "powershell -ExecutionPolicy Bypass -File scripts/sync-to-repo.ps1",
+    "sync:watch": "powershell -ExecutionPolicy Bypass -File scripts/watch-and-push.ps1"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
