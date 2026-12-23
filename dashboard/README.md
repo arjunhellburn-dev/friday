@@ -1,4 +1,4 @@
-# F.R.I.D.A.Y — Stark-Tech HUD Dashboard
+# F.R.I.D.A.Y — CLUB DEVX Dashboard
 
 A standalone web dashboard for the **F.R.I.D.A.Y** Discord bot (`arjunhellburn-dev/friday`), built with **Vite + React + TypeScript + Tailwind CSS** and an **Express + Mongoose** API backend.
 
