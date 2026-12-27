@@ -5,10 +5,11 @@ import {
   BookOpen,
   ChevronDown,
   Coins,
-  Cpu,
+  Crown,
   Gavel,
   LogOut,
   Menu,
+  Palette,
   Search,
   Server,
   ShieldCheck,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { StatusBadge } from '../ui/HudPrimitives';
+import { MatrixBackdrop } from '../ui/MatrixBackdrop';
 import { CommandPalette } from './CommandPalette';
 
 export const AppShell: React.FC = () => {
@@ -50,6 +52,7 @@ export const AppShell: React.FC = () => {
         { to: `/guilds/${guildId}/moderation`, label: 'Moderation & Cases', icon: <Gavel className="w-4 h-4" /> },
         { to: `/guilds/${guildId}/protection`, label: 'Protection Matrix', icon: <ShieldCheck className="w-4 h-4" /> },
         { to: `/guilds/${guildId}/community`, label: 'Community Hub', icon: <Users className="w-4 h-4" /> },
+        { to: `/guilds/${guildId}/custom-branding`, label: 'Custom Branding', icon: <Palette className="w-4 h-4" /> },
         { to: `/guilds/${guildId}/roles-economy`, label: 'Roles & Economy', icon: <Coins className="w-4 h-4" /> },
         { to: `/guilds/${guildId}/commands`, label: '78 Commands & Prefix', icon: <BookOpen className="w-4 h-4" /> },
       ]
@@ -62,9 +65,13 @@ export const AppShell: React.FC = () => {
         onClick={() => navigate('/guilds')}
         className="flex items-center gap-3 px-2 py-2 cursor-pointer group"
       >
-        <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-arc-cyan/15 border border-arc-cyan/40 shadow-hud-cyan">
-          <Cpu className="w-5 h-5 text-arc-cyan" />
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-arc-cyan/50 shadow-hud-cyan shrink-0">
+          <img
+            src="/friday-logo.jpg"
+            alt="F.R.I.D.A.Y"
+            className="w-full h-full object-cover"
+          />
+          <span className="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-arc-emerald animate-pulse ring-2 ring-obsidian-950" />
         </div>
         <div>
           <div className="font-display font-bold tracking-wider text-sm text-white group-hover:text-arc-cyan transition">
@@ -172,6 +179,29 @@ export const AppShell: React.FC = () => {
 
       {/* Telemetry Footer */}
       <div className="pt-4 border-t border-white/10 space-y-3">
+        {activeGuild && activeGuild.premiumTier === 'free' && (
+          <button
+            onClick={() => {
+              setMobileOpen(false);
+              navigate(`/guilds/${activeGuild.id}/custom-branding/buy`);
+            }}
+            className="w-full p-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/15 border border-amber-500/35 text-left hover:border-amber-400 transition group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                <Crown className="w-3.5 h-3.5" />
+                Buy Custom Branding
+              </span>
+              <span className="text-[10px] font-mono text-amber-200 group-hover:translate-x-0.5 transition">
+                →
+              </span>
+            </div>
+            <div className="text-[10px] text-slate-300 mt-0.5">
+              Unlock custom logo, V2 &amp; Pro perks
+            </div>
+          </button>
+        )}
+
         <div className="px-2 py-2 rounded-lg bg-obsidian-950/70 border border-white/5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -205,9 +235,10 @@ export const AppShell: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex relative">
+      <MatrixBackdrop opacity={0.07} />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-white/10 bg-obsidian-950/80 backdrop-blur-xl">
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-white/10 bg-obsidian-950/85 backdrop-blur-xl relative z-10">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 

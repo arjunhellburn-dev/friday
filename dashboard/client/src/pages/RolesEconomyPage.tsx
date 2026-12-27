@@ -14,6 +14,15 @@ export const RolesEconomyPage: React.FC = () => {
   const [original, setOriginal] = useState<GuildSettings | null>(null);
   const [draft, setDraft] = useState<GuildSettings | null>(null);
   const [leaderboard, setLeaderboard] = useState<EconomyUser[]>([]);
+  const [roleMenus, setRoleMenus] = useState<
+    Array<{
+      _id: string;
+      type: string;
+      title: string;
+      description: string;
+      items: Array<{ roleId: string; emoji?: string; label?: string }>;
+    }>
+  >([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -29,6 +38,19 @@ export const RolesEconomyPage: React.FC = () => {
     api
       .get<{ profiles: EconomyUser[] }>(`/api/guilds/${guildId}/economy/leaderboard`)
       .then((res) => setLeaderboard(res.profiles))
+      .catch(() => {});
+
+    api
+      .get<{
+        roleMenus: Array<{
+          _id: string;
+          type: string;
+          title: string;
+          description: string;
+          items: Array<{ roleId: string; emoji?: string; label?: string }>;
+        }>;
+      }>(`/api/guilds/${guildId}/role-menus`)
+      .then((res) => setRoleMenus(res.roleMenus))
       .catch(() => {});
   }, [guildId, notify]);
 
@@ -180,6 +202,46 @@ export const RolesEconomyPage: React.FC = () => {
           </div>
         </HudCard>
       </div>
+
+      {/* Active Role Menus */}
+      <HudCard className="p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display font-semibold text-base text-white">
+            Active Reaction, Button &amp; Dropdown Role Menus
+          </h2>
+          <StatusBadge label={`${roleMenus.length} PANELS`} tone="cyan" />
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          {roleMenus.map((menu) => (
+            <div
+              key={menu._id}
+              className="p-4 rounded-xl bg-obsidian-950/70 border border-white/10 space-y-2.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm text-white">{menu.title}</span>
+                <StatusBadge label={menu.type} tone="blurple" />
+              </div>
+              <p className="text-xs text-slate-400">{menu.description}</p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {menu.items.map((item, idx) => (
+                  <span
+                    key={item.roleId + idx}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-xs text-slate-200"
+                  >
+                    {item.emoji && <span>{item.emoji}</span>}
+                    <span>{item.label || item.roleId}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+          {roleMenus.length === 0 && (
+            <div className="col-span-full py-6 text-center text-xs text-slate-400">
+              No role menus created yet. Use /buttonrole or /dropdownrole in Discord.
+            </div>
+          )}
+        </div>
+      </HudCard>
 
       <SaveBar
         dirty={dirty}

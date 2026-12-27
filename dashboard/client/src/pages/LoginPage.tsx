@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Cpu, Lock, Play, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { Lock, Play, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { HudCard, StatusBadge } from '../components/ui/HudPrimitives';
+import { MatrixBackdrop } from '../components/ui/MatrixBackdrop';
 
 export const LoginPage: React.FC = () => {
   const { user, loginDemo } = useAuth();
@@ -40,8 +41,9 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Ambient Arc-Reactor Glow */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-arc-cyan/10 blur-[140px]" />
+      <MatrixBackdrop opacity={0.18} />
+      {/* Ambient Ember & Matrix Glow */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-arc-cyan/15 blur-[140px]" />
 
       <div className="w-full max-w-4xl grid md:grid-cols-2 gap-6 items-center relative z-10">
         {/* Left Hero */}
@@ -53,7 +55,7 @@ export const LoginPage: React.FC = () => {
 
           <h1 className="text-4xl sm:text-5xl font-display font-bold tracking-tight text-white leading-tight">
             Command your Discord servers with{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-arc-cyan to-arc-blurple">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-arc-cyan via-amber-400 to-arc-emerald">
               precision.
             </span>
           </h1>
@@ -86,8 +88,12 @@ export const LoginPage: React.FC = () => {
         <HudCard reticle cyan className="p-7 space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-arc-cyan/15 border border-arc-cyan/40 flex items-center justify-center shadow-hud-cyan">
-                <Cpu className="w-6 h-6 text-arc-cyan" />
+              <div className="w-12 h-12 rounded-xl overflow-hidden border border-arc-cyan/50 shadow-hud-cyan shrink-0">
+                <img
+                  src="/friday-logo.jpg"
+                  alt="F.R.I.D.A.Y"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div>
                 <div className="font-display font-bold text-lg text-white">

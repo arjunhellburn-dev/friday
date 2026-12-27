@@ -170,12 +170,12 @@ export const OverviewPage: React.FC = () => {
               <AreaChart data={data.activitySeries}>
                 <defs>
                   <linearGradient id="cyanFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00E5FF" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#00E5FF" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#00FF66" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#00FF66" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="blurpleFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#5865F2" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#5865F2" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#FF7A18" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#FF7A18" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
@@ -183,8 +183,8 @@ export const OverviewPage: React.FC = () => {
                 <YAxis stroke="#64748b" fontSize={12} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0B0F17',
-                    borderColor: 'rgba(0,229,255,0.3)',
+                    backgroundColor: '#090B10',
+                    borderColor: 'rgba(255,122,24,0.4)',
                     borderRadius: '10px',
                     fontSize: '12px',
                   }}
@@ -192,14 +192,14 @@ export const OverviewPage: React.FC = () => {
                 <Area
                   type="monotone"
                   dataKey="messages"
-                  stroke="#5865F2"
+                  stroke="#FF7A18"
                   strokeWidth={2}
                   fill="url(#blurpleFill)"
                 />
                 <Area
                   type="monotone"
                   dataKey="verified"
-                  stroke="#00E5FF"
+                  stroke="#00FF66"
                   strokeWidth={2}
                   fill="url(#cyanFill)"
                 />

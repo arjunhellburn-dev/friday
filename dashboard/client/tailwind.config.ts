@@ -6,16 +6,16 @@ export default {
     extend: {
       colors: {
         obsidian: {
-          950: '#07090E',
-          900: '#0B0F17',
-          850: '#101624',
-          800: '#161E31',
+          950: '#050608',
+          900: '#090B10',
+          850: '#0E1219',
+          800: '#151A24',
         },
         arc: {
-          cyan: '#00E5FF',
-          blurple: '#5865F2',
-          emerald: '#10B981',
-          amber: '#F59E0B',
+          cyan: '#FF7A18',     // Ember Orange primary accent (matches F logo rim glow)
+          blurple: '#5865F2',  // Discord Blurple for Discord OAuth/actions
+          emerald: '#00FF66',  // Matrix Neon Green
+          amber: '#FFB020',
           crimson: '#EF4444',
         },
       },
@@ -25,8 +25,9 @@ export default {
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       boxShadow: {
-        'hud-cyan': '0 0 24px -6px rgba(0, 229, 255, 0.35)',
+        'hud-cyan': '0 0 24px -6px rgba(255, 122, 24, 0.45)',
         'hud-blurple': '0 0 24px -6px rgba(88, 101, 242, 0.45)',
+        'hud-matrix': '0 0 24px -6px rgba(0, 255, 102, 0.35)',
       },
     },
   },

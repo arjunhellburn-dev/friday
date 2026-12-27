@@ -251,4 +251,60 @@ function deepMerge<T extends Record<string, unknown>>(target: T, source: Record<
   return target;
 }
 
+router.post('/:guildId/premium/activate-demo', async (req: AuthenticatedRequest, res) => {
+  const guildId = String(req.params.guildId);
+  const { tier } = req.body as { tier?: 'basic' | 'pro' | 'lifetime' };
+  const chosenTier = tier || 'pro';
+
+  if (!req.session!.isDemo && !req.session!.isDeveloper) {
+    res.status(403).json({
+      error: 'Direct activation is only available in Demo Mode or for Bot Developers.',
+    });
+    return;
+  }
+
+  if (req.session!.isDemo || !isDbConnected()) {
+    const existing = demoPremiumRecords.find((p) => p.targetId === guildId);
+    if (existing) {
+      existing.tier = chosenTier;
+      existing.active = true;
+    } else {
+      demoPremiumRecords.push({
+        targetId: guildId,
+        targetType: 'guild',
+        tier: chosenTier,
+        grantedBy: req.session!.userId,
+        expiresAt: null,
+        active: true,
+        notes: 'Activated via Custom Branding Store',
+      });
+    }
+    const g = demoGuilds.find((item) => item.id === guildId);
+    if (g) g.premiumTier = chosenTier;
+    res.json({ ok: true, tier: chosenTier });
+    return;
+  }
+
+  try {
+    await Premium.findOneAndUpdate(
+      { targetId: guildId },
+      {
+        $set: {
+          targetId: guildId,
+          targetType: 'guild',
+          tier: chosenTier,
+          grantedBy: req.session!.userId,
+          active: true,
+          notes: 'Activated via Dashboard Store',
+        },
+      },
+      { upsert: true, new: true }
+    );
+    res.json({ ok: true, tier: chosenTier });
+  } catch (err) {
+    console.error('[Guilds] Activate premium error:', err);
+    res.status(500).json({ error: 'Failed to activate premium' });
+  }
+});
+
 export default router;

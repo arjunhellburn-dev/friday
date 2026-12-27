@@ -46,6 +46,8 @@ export const CommandPalette: React.FC<{
         { label: 'Protection Matrix (Anti-Nuke / Anti-Spam)', group: 'Modules', path: `/guilds/${activeGuildId}/protection`, icon: <ShieldAlert className="w-4 h-4 text-arc-cyan" /> },
         { label: 'Community Hub (Welcome / Tickets / Verify)', group: 'Modules', path: `/guilds/${activeGuildId}/community`, icon: <Users className="w-4 h-4" /> },
         { label: 'Roles & Economy', group: 'Modules', path: `/guilds/${activeGuildId}/roles-economy`, icon: <Coins className="w-4 h-4" /> },
+        { label: 'Custom Branding Studio', group: 'Modules', path: `/guilds/${activeGuildId}/custom-branding`, icon: <Sparkles className="w-4 h-4 text-amber-400" /> },
+        { label: 'Buy Custom Branding / Pro', group: 'Modules', path: `/guilds/${activeGuildId}/custom-branding/buy`, icon: <Sparkles className="w-4 h-4 text-amber-300" /> },
         { label: '78 Commands & Prefix', group: 'Modules', path: `/guilds/${activeGuildId}/commands`, icon: <Sparkles className="w-4 h-4" /> }
       );
     }

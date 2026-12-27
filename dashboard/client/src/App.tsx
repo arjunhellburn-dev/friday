@@ -10,6 +10,8 @@ import { ProtectionPage } from './pages/ProtectionPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { RolesEconomyPage } from './pages/RolesEconomyPage';
 import { CommandsPage } from './pages/CommandsPage';
+import { CustomBrandingPage } from './pages/CustomBrandingPage';
+import { CustomBrandingBuyPage } from './pages/CustomBrandingBuyPage';
 import { DeveloperPage } from './pages/DeveloperPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -46,6 +48,8 @@ export const App: React.FC = () => (
           <Route path="guilds/:guildId/community" element={<CommunityPage />} />
           <Route path="guilds/:guildId/roles-economy" element={<RolesEconomyPage />} />
           <Route path="guilds/:guildId/commands" element={<CommandsPage />} />
+          <Route path="guilds/:guildId/custom-branding" element={<CustomBrandingPage />} />
+          <Route path="guilds/:guildId/custom-branding/buy" element={<CustomBrandingBuyPage />} />
           <Route path="developer" element={<DeveloperPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/guilds" replace />} />
