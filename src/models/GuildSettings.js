@@ -169,10 +169,11 @@ const GuildSettingsSchema = new Schema(
     welcome: {
       enabled:       { type: Boolean, default: false },
       channelId:     { type: String,  default: null },
-      useV2:         { type: Boolean, default: false },
+      pingRoleId:    { type: String,  default: null },
+      useV2:         { type: Boolean, default: true },
       title:         { type: String,  default: 'Welcome to {server}!' },
-      description:   { type: String,  default: 'Hey {user}, welcome to **{server}**! You are member **#{memberCount}**.' },
-      color:         { type: String,  default: '#5865F2' },
+      description:   { type: String,  default: 'Glad to have you here, **{user.name}**.' },
+      color:         { type: String,  default: '#2f1c1d' },
       bannerUrl:     { type: String,  default: null },
       showThumbnail: { type: Boolean, default: true },
       dmEnabled:     { type: Boolean, default: false },
@@ -195,9 +196,13 @@ const GuildSettingsSchema = new Schema(
 
     // ── Staff Management ──────────────────────────────────
     staffManagement: {
-      enabled:      { type: Boolean, default: false },
-      categoryId:   { type: String,  default: null },
-      logChannelId: { type: String,  default: null },
+      enabled:                   { type: Boolean, default: false },
+      categoryId:                { type: String,  default: null },
+      logChannelId:              { type: String,  default: null },
+      inactivityReminderEnabled: { type: Boolean, default: false },
+      inactivityDays:            { type: Number,  default: 3 },
+      reminderChannelId:         { type: String,  default: null },
+      lastInactivityReminderAt:  { type: Date,    default: null },
       roles: {
         type: [{
           key:    { type: String, required: true },
@@ -245,6 +250,57 @@ const GuildSettingsSchema = new Schema(
       channelId:  { type: String, default: null },
       logDeletes: { type: Boolean, default: true },
       logEdits:   { type: Boolean, default: true },
+    },
+
+    // ── Leveling & Rank System (Tiko-style) ───────────────
+    leveling: {
+      enabled:         { type: Boolean, default: true },
+      announceChannel: { type: String,  default: null }, // null = current channel
+      announceEnabled: { type: Boolean, default: true },
+      cooldownSeconds: { type: Number,  default: 60 },
+      minXp:           { type: Number,  default: 15 },
+      maxXp:           { type: Number,  default: 25 },
+      boosterMult:     { type: Number,  default: 1.5 },
+      ignoredChannels: { type: [String], default: [] },
+      roleRewards:     {
+        type: [
+          {
+            level:  { type: Number, required: true },
+            roleId: { type: String, required: true },
+          },
+        ],
+        default: [],
+      },
+    },
+
+    // ── Chat Reviver System ───────────────────────────────
+    revive: {
+      enabled:          { type: Boolean, default: false },
+      channelId:        { type: String,  default: null },
+      roleId:           { type: String,  default: null },
+      cooldownMinutes:  { type: Number,  default: 30 },
+      autoInactivityMin:{ type: Number,  default: 0 }, // 0 = manual only
+      lastReviveAt:     { type: Date,    default: null },
+      lastActivityAt:   { type: Date,    default: null },
+    },
+
+    // ── Server Booster Announcements ──────────────────────
+    boost: {
+      enabled:     { type: Boolean, default: false },
+      channelId:   { type: String,  default: null },
+      message:     { type: String,  default: 'Thank you {user} for boosting **{server}**! We now have **{boostCount}** boosts!' },
+      color:       { type: String,  default: '#f47fff' },
+      cashReward:  { type: Number,  default: 500 },
+    },
+
+    // ── Disboard Bump Reminder ────────────────────────────
+    bump: {
+      enabled:        { type: Boolean, default: false },
+      channelId:      { type: String,  default: null },
+      roleId:         { type: String,  default: null },
+      cashReward:     { type: Number,  default: 250 },
+      nextReminderAt: { type: Date,    default: null },
+      reminded:       { type: Boolean, default: true },
     },
   },
   { timestamps: true }

@@ -126,20 +126,28 @@ module.exports = {
 
     const sub   = interaction.options.getSubcommand(false);
     const group = interaction.options.getSubcommandGroup(false);
-    const settings = await ProtectionSettings.forGuild(interaction.guild.id);
+    const guildId = interaction.guildId || interaction.guild?.id;
+
+    if (!guildId) {
+      return interaction.editReply({
+        embeds: [simple('❌  Server Required', 'This command can only be used inside a server where F.R.I.D.A.Y is a member.')],
+      });
+    }
+
+    const settings = await ProtectionSettings.forGuild(guildId);
 
     // ── enable / disable / status ─────────────────────────
     if (sub === 'enable') {
       settings.antiSpam.enabled = true;
       await settings.save();
-      antiSpamService.invalidateCache(interaction.guild.id);
+      antiSpamService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [simple('✅  Anti-Spam Enabled', 'Messages in this server are now monitored for spam.')] });
     }
 
     if (sub === 'disable') {
       settings.antiSpam.enabled = false;
       await settings.save();
-      antiSpamService.invalidateCache(interaction.guild.id);
+      antiSpamService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [simple('⚠️  Anti-Spam Disabled', 'Spam monitoring has been turned off.')] });
     }
 
@@ -165,7 +173,7 @@ module.exports = {
       }
 
       await settings.save();
-      antiSpamService.invalidateCache(interaction.guild.id);
+      antiSpamService.invalidateCache(guildId);
       return interaction.editReply({
         embeds: [simple(
           '✅  Threshold Updated',
@@ -184,7 +192,7 @@ module.exports = {
         if (has) return interaction.editReply({ embeds: [simple('Already Whitelisted', `<@${target.id}> is already exempt from anti-spam.`)] });
         settings.antiSpam.whitelist = [...list, target.id];
         await settings.save();
-        antiSpamService.invalidateCache(interaction.guild.id);
+        antiSpamService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [simple('✅  Whitelisted', `<@${target.id}> will bypass anti-spam checks.`)] });
       }
 
@@ -192,7 +200,7 @@ module.exports = {
         if (!has) return interaction.editReply({ embeds: [simple('Not Found', `<@${target.id}> is not on the whitelist.`)] });
         settings.antiSpam.whitelist = list.filter(id => id !== target.id);
         await settings.save();
-        antiSpamService.invalidateCache(interaction.guild.id);
+        antiSpamService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [simple('✅  Removed', `<@${target.id}> has been removed from the whitelist.`)] });
       }
     }
@@ -207,7 +215,7 @@ module.exports = {
           ? list.filter(id => id !== channel.id)
           : [...list, channel.id];
         await settings.save();
-        antiSpamService.invalidateCache(interaction.guild.id);
+        antiSpamService.invalidateCache(guildId);
         return interaction.editReply({
           embeds: [simple(
             `✅  Channel ${exists ? 'Un-exempted' : 'Exempted'}`,
@@ -224,7 +232,7 @@ module.exports = {
           ? list.filter(id => id !== role.id)
           : [...list, role.id];
         await settings.save();
-        antiSpamService.invalidateCache(interaction.guild.id);
+        antiSpamService.invalidateCache(guildId);
         return interaction.editReply({
           embeds: [simple(
             `✅  Role ${exists ? 'Un-exempted' : 'Exempted'}`,
@@ -252,7 +260,7 @@ module.exports = {
       const enabled = interaction.options.getBoolean('enabled');
       settings.set('antiSpam.thresholds.inviteLinks', enabled);
       await settings.save();
-      antiSpamService.invalidateCache(interaction.guild.id);
+      antiSpamService.invalidateCache(guildId);
       return interaction.editReply({
         embeds: [simple(
           `✅  Invite Link Detection ${enabled ? 'Enabled' : 'Disabled'}`,

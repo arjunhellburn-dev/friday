@@ -1,7 +1,16 @@
-const { EmbedBuilder } = require('discord.js');
+const {
+  AttachmentBuilder,
+  ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
+  MessageFlags,
+  SectionBuilder,
+  TextDisplayBuilder,
+  ThumbnailBuilder,
+} = require('discord.js');
 const GuildSettings = require('../models/GuildSettings');
-const { getGuildBranding } = require('./brandingService');
-const { buildV2Card, parseAccentColor } = require('../utils/v2ComponentBuilder');
+const { parseAccentColor } = require('../utils/v2ComponentBuilder');
+const { generateWelcomeBannerWithColor } = require('../utils/welcomeBannerGenerator');
 
 function formatWelcomeText(template, { member, guild, inviterId = null }) {
   if (!template) return '';
@@ -18,29 +27,80 @@ async function buildWelcomePayload(member, inviterId = null, guildArg = null) {
   const guild = guildArg || member.guild;
   const gs = await GuildSettings.forGuild(guild.id);
   const cfg = gs.welcome || {};
-  const branding = await getGuildBranding(guild.id);
 
   const title = formatWelcomeText(cfg.title || 'Welcome to {server}!', { member, guild, inviterId });
   const description = formatWelcomeText(
-    cfg.description || 'Hey {user}, welcome to **{server}**! You are member **#{memberCount}**.',
+    cfg.description || 'Glad to have you here, **{user.name}**.',
     { member, guild, inviterId }
   );
 
-  const thumbnailUrl = cfg.showThumbnail !== false
-    ? member.user.displayAvatarURL({ size: 256 })
-    : (branding.logoUrl || guild.iconURL({ size: 256 }) || null);
-  const bannerUrl = cfg.bannerUrl || branding.bannerUrl || null;
-  const footerText = branding.footerText || `${guild.name} • Welcome System`;
+  const greetingParts = [`Hi <@${member.id}>`];
+  if (cfg.pingRoleId) greetingParts.push(`<@&${cfg.pingRoleId}>`);
+  const greetingText = `${greetingParts.join(' ')}!`;
 
-  const payload = buildV2Card({
-    accentColor: null,
-    title,
-    body: `Welcome <@${member.id}>!\n\n${description}`,
-    thumbnailUrl,
-    bannerUrl,
-    footerText,
-  });
-  payload.allowedMentions = { users: [member.id] };
+  const container = new ContainerBuilder();
+  let accentColor = cfg.color && cfg.color !== '#2f1c1d' ? parseAccentColor(cfg.color) : null;
+
+  const files = [];
+  let mediaUrl = cfg.bannerUrl || null;
+  if (!mediaUrl) {
+    try {
+      const { buffer: bannerBuffer, accentColor: avatarAccent } = await generateWelcomeBannerWithColor(member);
+      const attachment = new AttachmentBuilder(bannerBuffer, { name: 'welcome-banner.png' });
+      files.push(attachment);
+      mediaUrl = 'attachment://welcome-banner.png';
+      if (accentColor === null) accentColor = avatarAccent;
+    } catch {
+      mediaUrl = null;
+    }
+  }
+
+  container.setAccentColor(accentColor ?? parseAccentColor('#2f1c1d'));
+
+  if (mediaUrl) {
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL(mediaUrl)
+      )
+    );
+  }
+
+  const joinedTimestamp = Math.floor(Date.now() / 1000);
+  const cardBody = [
+    `### ${title}`,
+    description,
+    `-# Member #${guild.memberCount} · <t:${joinedTimestamp}:F>`,
+  ].filter(Boolean).join('\n');
+
+  const thumbnailUrl = cfg.showThumbnail !== false
+    ? member.user.displayAvatarURL({ extension: 'png', size: 256 })
+    : null;
+
+  if (thumbnailUrl) {
+    const section = new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(cardBody))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbnailUrl));
+    container.addSectionComponents(section);
+  } else {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(cardBody));
+  }
+
+  const payload = {
+    components: [
+      new TextDisplayBuilder().setContent(greetingText),
+      container,
+    ],
+    flags: MessageFlags.IsComponentsV2,
+    allowedMentions: {
+      users: [member.id],
+      roles: cfg.pingRoleId ? [cfg.pingRoleId] : [],
+    },
+  };
+
+  if (files.length > 0) {
+    payload.files = files;
+  }
+
   return payload;
 }
 

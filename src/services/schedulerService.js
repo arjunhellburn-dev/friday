@@ -9,6 +9,9 @@ const AutoPurge = require('../models/AutoPurge');
 const GuildSettings = require('../models/GuildSettings');
 const { endGiveaway } = require('./giveawayService');
 const { closePoll } = require('./pollService');
+const { processAutoRevive } = require('./reviveService');
+const { processDueBumpReminders } = require('./bumpService');
+const { processStaffInactivityReminders } = require('./staffActivityService');
 const { buildV2Card } = require('../utils/v2ComponentBuilder');
 const { EmbedBuilder } = require('discord.js');
 const { COLORS } = require('../utils/embedBuilder');
@@ -191,6 +194,9 @@ function start(client) {
     await processExpiredLOAs(client).catch(() => {});
     await processAutoPurges(client).catch(() => {});
     await processBirthdays(client).catch(() => {});
+    await processAutoRevive(client).catch(() => {});
+    await processDueBumpReminders(client).catch(() => {});
+    await processStaffInactivityReminders(client).catch(() => {});
   };
 
   tick();

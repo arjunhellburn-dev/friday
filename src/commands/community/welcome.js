@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const GuildSettings = require('../../models/GuildSettings');
 const { buildWelcomePayload } = require('../../services/welcomeService');
-const { successEmbed, errorEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { buildV2Card } = require('../../utils/v2ComponentBuilder');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -16,7 +16,8 @@ module.exports = {
         .addChannelOption(opt =>
           opt.setName('channel').setDescription('Channel for welcome messages.').addChannelTypes(ChannelType.GuildText).setRequired(true)
         )
-        .addBooleanOption(opt => opt.setName('use_v2').setDescription('Use Components V2 card layout instead of classic embed? (Default: false)'))
+        .addBooleanOption(opt => opt.setName('use_v2').setDescription('Use Components V2 card layout? (Default: true)'))
+        .addRoleOption(opt => opt.setName('ping_role').setDescription('Optional role to ping alongside the new member (e.g. @wlc).'))
         .addStringOption(opt => opt.setName('title').setDescription('Title ({user}, {server}, {memberCount}, {inviter}).').setMaxLength(150))
         .addStringOption(opt => opt.setName('description').setDescription('Body text with placeholders.').setMaxLength(1500))
         .addStringOption(opt => opt.setName('color').setDescription('Hex accent color (e.g. #5865F2).'))
@@ -40,10 +41,12 @@ module.exports = {
 
     if (sub === 'setup') {
       const channel = interaction.options.getChannel('channel');
-      const useV2 = interaction.options.getBoolean('use_v2') ?? gs.welcome?.useV2 ?? false;
+      const useV2 = interaction.options.getBoolean('use_v2') ?? gs.welcome?.useV2 ?? true;
+      const pingRole = interaction.options.getRole('ping_role');
+      const pingRoleId = pingRole ? pingRole.id : (gs.welcome?.pingRoleId ?? null);
       const title = interaction.options.getString('title') ?? gs.welcome?.title ?? 'Welcome to {server}!';
-      const description = interaction.options.getString('description') ?? gs.welcome?.description ?? 'Hey {user}, welcome to **{server}**! You are member **#{memberCount}**.';
-      const color = interaction.options.getString('color') ?? gs.welcome?.color ?? '#5865F2';
+      const description = interaction.options.getString('description') ?? gs.welcome?.description ?? 'Glad to have you here, **{user.name}**.';
+      const color = interaction.options.getString('color') ?? gs.welcome?.color ?? '#2f1c1d';
       const bannerUrl = interaction.options.getString('banner_url') ?? gs.welcome?.bannerUrl ?? null;
       const showThumbnail = interaction.options.getBoolean('show_thumbnail') ?? gs.welcome?.showThumbnail ?? true;
       const dmEnabled = interaction.options.getBoolean('dm_enabled') ?? gs.welcome?.dmEnabled ?? false;
@@ -55,6 +58,7 @@ module.exports = {
           $set: {
             'welcome.enabled': true,
             'welcome.channelId': channel.id,
+            'welcome.pingRoleId': pingRoleId,
             'welcome.useV2': useV2,
             'welcome.title': title,
             'welcome.description': description,
@@ -67,45 +71,56 @@ module.exports = {
         }
       );
 
-      return interaction.reply({
-        embeds: [
-          successEmbed(
-            'Welcome System Configured',
-            `**Channel:** ${channel}\n**Layout:** ${useV2 ? 'Components V2 Card' : 'Classic Embed'}\n**DM Welcome:** ${dmEnabled ? 'Enabled' : 'Disabled'}\n\nRun \`/welcome test\` to preview it!`
-          ),
-        ],
+      return interaction.reply(buildV2Card({
+        accentColor: color,
+        title: '✅ Welcome System Configured',
+        body: `**Channel:** ${channel}\n**Ping Role:** ${pingRoleId ? `<@&${pingRoleId}>` : 'None'}\n**Layout:** ${useV2 ? 'Components V2 Card' : 'Classic Embed'}\n**DM Welcome:** ${dmEnabled ? 'Enabled' : 'Disabled'}\n\nRun \`/welcome test\` to preview it!`,
+        footerText: 'F.R.I.D.A.Y  •  Welcome System',
         ephemeral: true,
-      });
+      }));
     }
 
     if (sub === 'toggle') {
       const enabled = interaction.options.getBoolean('enabled');
       await GuildSettings.updateOne({ guildId: interaction.guildId }, { $set: { 'welcome.enabled': enabled } });
-      return interaction.reply({
-        embeds: [successEmbed('Welcome Updated', `Welcome messages are now **${enabled ? 'Enabled' : 'Disabled'}**.`)],
+      return interaction.reply(buildV2Card({
+        accentColor: '#2ecc71',
+        title: '✅ Welcome Updated',
+        body: `Welcome messages are now **${enabled ? 'Enabled' : 'Disabled'}**.`,
+        footerText: 'F.R.I.D.A.Y  •  Welcome System',
         ephemeral: true,
-      });
+      }));
     }
 
     if (sub === 'test') {
       const targetChannel = (gs.welcome?.channelId && interaction.guild.channels.cache.get(gs.welcome.channelId)) || interaction.channel;
       if (!targetChannel?.isTextBased()) {
-        return interaction.reply({ embeds: [errorEmbed('Channel Error', 'Configured welcome channel is invalid.')], ephemeral: true });
+        return interaction.reply(buildV2Card({
+          accentColor: '#e74c3c',
+          title: '❌ Channel Error',
+          body: 'Configured welcome channel is invalid.',
+          footerText: 'F.R.I.D.A.Y  •  Welcome System',
+          ephemeral: true,
+        }));
       }
       const payload = await buildWelcomePayload(interaction.member, interaction.user.id, interaction.guild);
       await targetChannel.send(payload);
-      return interaction.reply({ embeds: [successEmbed('Test Sent', `Sent a welcome preview to ${targetChannel}.`)], ephemeral: true });
+      return interaction.reply(buildV2Card({
+        accentColor: '#2ecc71',
+        title: '✅ Test Sent',
+        body: `Sent a welcome preview to ${targetChannel}.`,
+        footerText: 'F.R.I.D.A.Y  •  Welcome System',
+        ephemeral: true,
+      }));
     }
 
     const cfg = gs.welcome || {};
-    return interaction.reply({
-      embeds: [
-        infoEmbed(
-          'Welcome Configuration',
-          `**Enabled:** ${cfg.enabled ? '🟢 Yes' : '🔴 No'}\n**Channel:** ${cfg.channelId ? `<#${cfg.channelId}>` : 'Not set'}\n**Layout:** ${cfg.useV2 ? 'Components V2' : 'Classic Embed'}\n**DM Welcome:** ${cfg.dmEnabled ? 'Yes' : 'No'}\n**Placeholders:** \`{user}\`, \`{user.tag}\`, \`{user.name}\`, \`{server}\`, \`{memberCount}\`, \`{inviter}\``
-        ),
-      ],
+    return interaction.reply(buildV2Card({
+      accentColor: cfg.color || '#2f1c1d',
+      title: '👋 Welcome Configuration',
+      body: `**Enabled:** ${cfg.enabled ? '🟢 Yes' : '🔴 No'}\n**Channel:** ${cfg.channelId ? `<#${cfg.channelId}>` : 'Not set'}\n**Ping Role:** ${cfg.pingRoleId ? `<@&${cfg.pingRoleId}>` : 'None'}\n**Layout:** ${cfg.useV2 !== false ? 'Components V2' : 'Classic Embed'}\n**DM Welcome:** ${cfg.dmEnabled ? 'Yes' : 'No'}\n**Placeholders:** \`{user}\`, \`{user.tag}\`, \`{user.name}\`, \`{server}\`, \`{memberCount}\`, \`{inviter}\``,
+      footerText: 'F.R.I.D.A.Y  •  Welcome System',
       ephemeral: true,
-    });
+    }));
   },
 };

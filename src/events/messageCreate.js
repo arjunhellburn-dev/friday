@@ -23,6 +23,11 @@ const antiLinkService      = require('../services/antiLinkService');
 const prefixHandler        = require('../handlers/prefixHandler');
 const chatBotService       = require('../services/chatBotService');
 const guessGameService     = require('../services/guessGameService');
+const levelingService      = require('../services/levelingService');
+const reviveService        = require('../services/reviveService');
+const autoResponderService = require('../services/autoResponderService');
+const bumpService          = require('../services/bumpService');
+const staffActivityService = require('../services/staffActivityService');
 const ChatCount            = require('../models/ChatCount');
 const GuildSettings        = require('../models/GuildSettings');
 const StickyMessage        = require('../models/StickyMessage');
@@ -119,16 +124,26 @@ module.exports = {
     // no service operates in DMs.
     if (!message.guild) return;
 
+    // Detect Disboard bump completions before filtering out bot messages.
+    if (message.author?.id === bumpService.DISBOARD_BOT_ID) {
+      await bumpService.handleDisboardMessage(message).catch(() => {});
+      return;
+    }
+
     // Bots (including this bot itself) are never subject to automod.
     if (message.author?.bot) return;
 
-    // Run all message-scanning systems, prefix router, chat count, guess game, and chatbot concurrently.
+    // Run all message-scanning systems, prefix router, chat count, leveling, autoresponder, and chatbot concurrently.
     await Promise.allSettled([
       antiSpamService.handleMessage(message, client),
       wordBlacklistService.handleMessage(message, client),
       antiLinkService.handleMessage(message, client),
       prefixHandler.handleMessage(message, client),
       trackChatCount(message),
+      staffActivityService.trackStaffMessage(message),
+      levelingService.awardMessageXp(message),
+      reviveService.trackReviveActivity(message),
+      autoResponderService.handleAutoResponder(message),
       guessGameService.handleGuessMessage(message),
       chatBotService.handleMessage(message),
       handleStickyMessage(message),

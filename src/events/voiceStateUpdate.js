@@ -1,5 +1,6 @@
 const chalk = require('chalk');
 const { handleVoiceStateUpdate } = require('../services/joinToCreateService');
+const { handleStaffVoiceUpdate } = require('../services/staffActivityService');
 const { captureError } = require('../services/errorLogService');
 
 module.exports = {
@@ -9,6 +10,7 @@ module.exports = {
   async execute(oldState, newState) {
     try {
       await handleVoiceStateUpdate(oldState, newState);
+      await handleStaffVoiceUpdate(oldState, newState);
     } catch (err) {
       console.error(chalk.red('  ✖  voiceStateUpdate error:'), err);
       captureError('voiceStateUpdate', err, {

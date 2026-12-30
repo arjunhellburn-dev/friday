@@ -28,6 +28,36 @@ const StaffRecordSchema = new Schema(
       }],
       default: [],
     },
+    activity: {
+      totalMessages:     { type: Number, default: 0 },
+      totalVcSeconds:    { type: Number, default: 0 },
+      totalShiftSeconds: { type: Number, default: 0 },
+      lastChatAt:        { type: Date,   default: null },
+      lastVcAt:          { type: Date,   default: null },
+      activeVcSession: {
+        channelId: { type: String, default: null },
+        joinedAt:  { type: Date,   default: null },
+      },
+      activeShift: {
+        startedAt: { type: Date,   default: null },
+        note:      { type: String, default: null },
+      },
+    },
+    attendance: {
+      currentStreak:    { type: Number, default: 0 },
+      longestStreak:    { type: Number, default: 0 },
+      lastAttendedDate: { type: String, default: null },
+    },
+    dailyStats: {
+      type: [{
+        date:         { type: String, required: true },
+        messages:     { type: Number, default: 0 },
+        vcSeconds:    { type: Number, default: 0 },
+        shiftSeconds: { type: Number, default: 0 },
+        attended:     { type: Boolean, default: false },
+      }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

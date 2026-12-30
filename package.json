@@ -9,6 +9,7 @@
     "deploy": "node src/deploy-commands.js"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "chalk": "^4.1.2",
     "discord.js": "^14.14.1",
     "dotenv": "^16.4.5",

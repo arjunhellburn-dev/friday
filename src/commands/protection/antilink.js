@@ -269,18 +269,25 @@ module.exports = {
 
     const sub   = interaction.options.getSubcommand(false);
     const group = interaction.options.getSubcommandGroup(false);
-    const { guild } = interaction;
+    const guild = interaction.guild;
+    const guildId = interaction.guildId || guild?.id;
 
-    const settings = await ProtectionSettings.forGuild(guild.id);
+    if (!guildId) {
+      return interaction.editReply({ embeds: [
+        info('❌  Server Required', 'This command can only be used inside a server where F.R.I.D.A.Y is a member.', COLORS.ERROR),
+      ] });
+    }
+
+    const settings = await ProtectionSettings.forGuild(guildId);
 
     // ── enable ─────────────────────────────────────────────
     if (sub === 'enable') {
       settings.antiLink.enabled = true;
       await settings.save();
-      antiLinkService.invalidateCache(guild.id);
+      antiLinkService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [
         info('✅  Anti-Link Enabled',
-          `URL filtering is now **active** in **${guild.name}**.\n\n` +
+          `URL filtering is now **active** in **${guild?.name || 'this server'}**.\n\n` +
           `Current mode: **${settings.antiLink.mode}**\n` +
           (settings.antiLink.mode === 'all'
             ? 'All links will be blocked. Use `/antilink mode whitelist` to allow specific domains.'
@@ -296,7 +303,7 @@ module.exports = {
     if (sub === 'disable') {
       settings.antiLink.enabled = false;
       await settings.save();
-      antiLinkService.invalidateCache(guild.id);
+      antiLinkService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [
         info('⚠️  Anti-Link Disabled', 'URL filtering has been turned off. All links are now permitted.'),
       ]});
@@ -312,7 +319,7 @@ module.exports = {
       const mode = interaction.options.getString('mode');
       settings.antiLink.mode = mode;
       await settings.save();
-      antiLinkService.invalidateCache(guild.id);
+      antiLinkService.invalidateCache(guildId);
 
       const modeExplanations = {
         all:       '**All** links will be blocked regardless of domain.',
@@ -335,7 +342,7 @@ module.exports = {
         settings.antiLink.muteDuration = minutes * 60_000;
       }
       await settings.save();
-      antiLinkService.invalidateCache(guild.id);
+      antiLinkService.invalidateCache(guildId);
 
       const punishLabels = {
         delete_only: '🗑️ Delete Only (no infraction)',
@@ -360,7 +367,7 @@ module.exports = {
       const enabled = interaction.options.getBoolean('enabled');
       settings.antiLink.notifyUser = enabled;
       await settings.save();
-      antiLinkService.invalidateCache(guild.id);
+      antiLinkService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [
         info(
           `✅  User Notifications ${enabled ? 'Enabled' : 'Disabled'}`,
@@ -376,7 +383,7 @@ module.exports = {
       const enabled = interaction.options.getBoolean('enabled');
       settings.antiLink.checkEmbeds = enabled;
       await settings.save();
-      antiLinkService.invalidateCache(guild.id);
+      antiLinkService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [
         info(
           `✅  Embed Inspection ${enabled ? 'Enabled' : 'Disabled'}`,
@@ -415,7 +422,7 @@ module.exports = {
         }
         settings.antiLink.allowedDomains.push(normalised);
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [
           info('✅  Domain Allowed',
             `\`${normalised}\` has been added to the allow-list.\n\nSubdomains are automatically included — \`www.${normalised}\`, \`m.${normalised}\` etc. are all permitted.`
@@ -432,7 +439,7 @@ module.exports = {
           return interaction.editReply({ embeds: [err(`\`${normalised ?? raw}\` was not found in the allow-list.`)] });
         }
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [info('✅  Domain Removed', `\`${normalised}\` has been removed from the allow-list.`)] });
       }
 
@@ -454,7 +461,7 @@ module.exports = {
         }
         settings.antiLink.blockedDomains.push(normalised);
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [
           info('🔴  Domain Blocked',
             `\`${normalised}\` has been added to the block-list.\n\nSubdomains are automatically included — \`www.${normalised}\`, \`sub.${normalised}\` etc. are all blocked.`
@@ -471,7 +478,7 @@ module.exports = {
           return interaction.editReply({ embeds: [err(`\`${normalised ?? raw}\` was not found in the block-list.`)] });
         }
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [info('✅  Domain Unblocked', `\`${normalised}\` has been removed from the block-list.`)] });
       }
 
@@ -491,7 +498,7 @@ module.exports = {
         }
         settings.antiLink.whitelist = [...list, target.id];
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [
           info('✅  User Whitelisted', `<@${target.id}> can now post any links without triggering the filter.`),
         ]});
@@ -503,7 +510,7 @@ module.exports = {
         }
         settings.antiLink.whitelist = list.filter(id => id !== target.id);
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [
           info('✅  Whitelist Removed', `<@${target.id}> will now have their links checked.`),
         ]});
@@ -520,7 +527,7 @@ module.exports = {
           ? list.filter(id => id !== channel.id)
           : [...list, channel.id];
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [
           info(
             `✅  Channel ${isNow ? 'Un-exempted' : 'Exempted'}`,
@@ -538,7 +545,7 @@ module.exports = {
           ? list.filter(id => id !== role.id)
           : [...list, role.id];
         await settings.save();
-        antiLinkService.invalidateCache(guild.id);
+        antiLinkService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [
           info(
             `✅  Role ${isNow ? 'Un-exempted' : 'Exempted'}`,

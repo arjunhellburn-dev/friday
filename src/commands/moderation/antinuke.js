@@ -124,9 +124,16 @@ module.exports = {
 
     const sub   = interaction.options.getSubcommand(false);
     const group = interaction.options.getSubcommandGroup(false);
+    const guildId = interaction.guildId || interaction.guild?.id;
+
+    if (!guildId) {
+      return interaction.editReply({
+        embeds: [simpleEmbed('❌  Server Required', 'This command can only be used inside a server where F.R.I.D.A.Y is a member.')],
+      });
+    }
 
     // Load (or create) this guild's protection settings document.
-    const settings = await ProtectionSettings.forGuild(interaction.guild.id);
+    const settings = await ProtectionSettings.forGuild(guildId);
 
     // ── /antinuke enable ──────────────────────────────────
     if (sub === 'enable') {
