@@ -28,6 +28,7 @@
 // ─────────────────────────────────────────────────────────────
 
 const { handleAuditLogEntry } = require('../services/antiNukeService');
+const { logGuildAuditEntry } = require('../services/auditLogService');
 
 module.exports = {
   name:  'guildAuditLogEntryCreate',
@@ -38,5 +39,6 @@ module.exports = {
   //   args[0] = entry, args[1] = guild, args[2] = client
   async execute(entry, guild, client) {
     await handleAuditLogEntry(entry, guild, client);
+    await logGuildAuditEntry(entry, guild).catch(() => {});
   },
 };

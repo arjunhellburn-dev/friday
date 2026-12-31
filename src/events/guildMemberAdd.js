@@ -16,6 +16,7 @@ const GuildSettings = require('../models/GuildSettings');
 const { handleMemberJoin } = require('../services/inviteService');
 const { sendWelcomeMessage } = require('../services/welcomeService');
 const { evaluateAdaptiveRisk, completeVerification } = require('../services/verificationService');
+const { logMemberJoin } = require('../services/auditLogService');
 
 module.exports = {
   name:  'guildMemberAdd',
@@ -62,5 +63,8 @@ module.exports = {
 
     // 3. Welcome Message (Embed or Components V2)
     await sendWelcomeMessage(member, inviteInfo?.inviterId ?? null).catch(() => {});
+
+    // 4. Audit Log (Member Join)
+    await logMemberJoin(member).catch(() => {});
   },
 };

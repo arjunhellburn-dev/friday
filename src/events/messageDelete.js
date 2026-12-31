@@ -1,6 +1,7 @@
 const { Events } = require('discord.js');
 const GuildSettings = require('../models/GuildSettings');
 const snipeService = require('../services/snipeService');
+const { captureError } = require('../services/errorLogService');
 const { buildV2Card } = require('../utils/v2ComponentBuilder');
 const { COLORS } = require('../utils/embedBuilder');
 
@@ -18,19 +19,19 @@ module.exports = {
       const logChannel =
         message.guild.channels.cache.get(gs.auditLogs.channelId) ||
         (await message.guild.channels.fetch(gs.auditLogs.channelId).catch(() => null));
-      if (!logChannel) return;
+      if (!logChannel?.isTextBased()) return;
 
       const content = message.content?.trim()
         ? message.content.slice(0, 1500)
-        : '*[No text content]*';
+        : '*[No text content / uncached]*';
       const attachLine = message.attachments?.size
         ? `\n**Attachments:** ${[...message.attachments.values()].map((a) => a.name || 'file').join(', ')}`
         : '';
 
       await logChannel.send(
         buildV2Card({
-          accentColor: COLORS.ERROR,
-          title: 'Message Deleted',
+          accentColor: COLORS.DANGER,
+          title: '🗑️ Message Deleted',
           body: [
             `**Author:** ${message.author ? `<@${message.author.id}> (${message.author.tag})` : 'Unknown'}`,
             `**Channel:** <#${message.channel.id}>`,
@@ -39,9 +40,9 @@ module.exports = {
           thumbnailUrl: message.author?.displayAvatarURL?.({ size: 128 }) || undefined,
           footerText: `User ID: ${message.author?.id || 'Unknown'} • Message ID: ${message.id}`,
         })
-      ).catch(() => {});
-    } catch {
-      // Ignore audit log errors to avoid crashing event loop
+      ).catch((err) => captureError('messageDelete.send', err, { guildId: message.guild.id }));
+    } catch (err) {
+      captureError('messageDelete', err, { guildId: message.guild?.id });
     }
   },
 };

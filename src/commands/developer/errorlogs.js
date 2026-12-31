@@ -1,7 +1,8 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const { requireDeveloper } = require('../../utils/devHelper');
+const { SlashCommandBuilder } = require('discord.js');
+const { isDeveloper } = require('../../utils/permissions');
 const { getRecentErrors, clearErrors } = require('../../services/errorLogService');
-const { COLORS, successEmbed, infoEmbed } = require('../../utils/embedBuilder');
+const { buildV2Card } = require('../../utils/v2ComponentBuilder');
+const { COLORS } = require('../../utils/embedBuilder');
 
 module.exports = {
   devOnly: true,
@@ -24,45 +25,59 @@ module.exports = {
     ),
 
   async execute(interaction, client) {
-    if (!(await requireDeveloper(interaction, client))) return;
+    await interaction.deferReply({ ephemeral: true });
+
+    const allowed = await isDeveloper(interaction.user, client);
+    if (!allowed) {
+      return interaction.editReply(buildV2Card({
+        accentColor: COLORS.DANGER,
+        title: '❌ Developer Only',
+        body: 'This command is restricted to F.R.I.D.A.Y developers and bot owners.',
+      }));
+    }
 
     const sub = interaction.options.getSubcommand();
 
     if (sub === 'clear') {
       const deleted = await clearErrors();
-      return interaction.reply({
-        embeds: [successEmbed('Error Logs Cleared', `Removed **${deleted}** stored error log(s).`)],
-        ephemeral: true,
-      });
+      return interaction.editReply(buildV2Card({
+        accentColor: COLORS.SUCCESS,
+        title: '✅ Error Logs Cleared',
+        body: `Removed **${deleted}** stored error log(s).`,
+        footerText: 'F.R.I.D.A.Y  •  Error Log Viewer',
+      }));
     }
 
     const limit = interaction.options.getInteger('limit') ?? 8;
     const errors = await getRecentErrors(limit);
 
     if (errors.length === 0) {
-      return interaction.reply({
-        embeds: [infoEmbed('No Error Logs', '✅ No recent errors have been recorded.')],
-        ephemeral: true,
-      });
+      return interaction.editReply(buildV2Card({
+        accentColor: COLORS.PRIMARY,
+        title: '🪵 Error Logs',
+        body: '✅ No recent errors have been recorded.',
+        footerText: 'F.R.I.D.A.Y  •  Error Log Viewer',
+      }));
     }
 
-    const embed = new EmbedBuilder()
-      .setColor(COLORS.DANGER)
-      .setTitle(`🪵  Recent Error Logs (${errors.length})`)
-      .setFooter({ text: 'F.R.I.D.A.Y  •  Error Log Viewer' })
-      .setTimestamp();
-
-    for (const err of errors) {
-      const ts = Math.floor(new Date(err.createdAt).getTime() / 1000);
+    const blocks = errors.map((err, idx) => {
+      const rawDate = err.createdAt ? new Date(err.createdAt).getTime() : Date.now();
+      const ts = Number.isFinite(rawDate) ? Math.floor(rawDate / 1000) : Math.floor(Date.now() / 1000);
       const ctx = err.commandName ? ` • \`/${err.commandName}\`` : '';
-      const msg = (err.message || 'Unknown error').slice(0, 180);
-      const stackLine = err.stack ? `\n\`\`\`\n${err.stack.split('\n').slice(0, 3).join('\n').slice(0, 220)}\n\`\`\`` : '';
-      embed.addFields({
-        name: `${err.source}${ctx} • <t:${ts}:R>`,
-        value: `**${msg}**${stackLine}`,
-      });
-    }
+      const msg = (err.message || 'Unknown error').slice(0, 160);
+      const stackSnippet = err.stack
+        ? `\n\`\`\`\n${err.stack.split('\n').slice(0, 2).join('\n').slice(0, 160)}\n\`\`\``
+        : '';
+      return `**#${idx + 1} ${err.source || 'unknown'}**${ctx} • <t:${ts}:R>\n${msg}${stackSnippet}`;
+    });
 
-    return interaction.reply({ embeds: [embed], ephemeral: true });
+    const body = blocks.join('\n\n').slice(0, 3600);
+
+    return interaction.editReply(buildV2Card({
+      accentColor: COLORS.DANGER,
+      title: `🪵 Recent Error Logs (${errors.length})`,
+      body,
+      footerText: 'F.R.I.D.A.Y  •  Error Log Viewer',
+    }));
   },
 };
