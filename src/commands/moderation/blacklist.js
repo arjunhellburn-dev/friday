@@ -172,20 +172,28 @@ module.exports = {
 
     const sub   = interaction.options.getSubcommand(false);
     const group = interaction.options.getSubcommandGroup(false);
-    const settings = await ProtectionSettings.forGuild(interaction.guild.id);
+    const guildId = interaction.guildId || interaction.guild?.id;
+
+    if (!guildId) {
+      return interaction.editReply({
+        embeds: [simple('❌  Server Required', 'This command can only be used inside a server where F.R.I.D.A.Y is a member.')],
+      });
+    }
+
+    const settings = await ProtectionSettings.forGuild(guildId);
 
     // ── enable / disable / status ─────────────────────────
     if (sub === 'enable') {
       settings.wordBlacklist.enabled = true;
       await settings.save();
-      wordBlacklistService.invalidateCache(interaction.guild.id);
+      wordBlacklistService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [simple('✅  Word Blacklist Enabled', `The content filter is now active. ${settings.wordBlacklist.words.length} pattern(s) loaded.`)] });
     }
 
     if (sub === 'disable') {
       settings.wordBlacklist.enabled = false;
       await settings.save();
-      wordBlacklistService.invalidateCache(interaction.guild.id);
+      wordBlacklistService.invalidateCache(guildId);
       return interaction.editReply({ embeds: [simple('⚠️  Word Blacklist Disabled', 'The content filter has been turned off.')] });
     }
 
@@ -242,7 +250,7 @@ module.exports = {
       });
 
       await settings.save();
-      wordBlacklistService.invalidateCache(interaction.guild.id);
+      wordBlacklistService.invalidateCache(guildId);
 
       const severityEmoji = { warn: '⚠️', mute: '🔇', kick: '👢', ban: '🔨' };
 
@@ -276,7 +284,7 @@ module.exports = {
       // Mongoose subdocument removal.
       entry.remove(); // marks the subdoc for deletion
       await settings.save();
-      wordBlacklistService.invalidateCache(interaction.guild.id);
+      wordBlacklistService.invalidateCache(guildId);
 
       return interaction.editReply({
         embeds: [simple('✅  Pattern Removed', `The pattern \`${entry.pattern}\` (${entry.type}) has been removed from the blacklist.`)],
@@ -325,7 +333,7 @@ module.exports = {
         if (has) return interaction.editReply({ embeds: [simple('Already Whitelisted', `<@${target.id}> is already exempt.`)] });
         settings.wordBlacklist.whitelist = [...list, target.id];
         await settings.save();
-        wordBlacklistService.invalidateCache(interaction.guild.id);
+        wordBlacklistService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [simple('✅  Whitelisted', `<@${target.id}> can now send any content without triggering the word filter.`)] });
       }
 
@@ -333,7 +341,7 @@ module.exports = {
         if (!has) return interaction.editReply({ embeds: [simple('Not Found', `<@${target.id}> is not on the whitelist.`)] });
         settings.wordBlacklist.whitelist = list.filter(id => id !== target.id);
         await settings.save();
-        wordBlacklistService.invalidateCache(interaction.guild.id);
+        wordBlacklistService.invalidateCache(guildId);
         return interaction.editReply({ embeds: [simple('✅  Removed', `<@${target.id}> is no longer exempt from the word filter.`)] });
       }
     }
@@ -348,7 +356,7 @@ module.exports = {
           ? list.filter(id => id !== channel.id)
           : [...list, channel.id];
         await settings.save();
-        wordBlacklistService.invalidateCache(interaction.guild.id);
+        wordBlacklistService.invalidateCache(guildId);
         return interaction.editReply({
           embeds: [simple(
             `✅  Channel ${exists ? 'Un-exempted' : 'Exempted'}`,
@@ -365,7 +373,7 @@ module.exports = {
           ? list.filter(id => id !== role.id)
           : [...list, role.id];
         await settings.save();
-        wordBlacklistService.invalidateCache(interaction.guild.id);
+        wordBlacklistService.invalidateCache(guildId);
         return interaction.editReply({
           embeds: [simple(
             `✅  Role ${exists ? 'Un-exempted' : 'Exempted'}`,
@@ -390,7 +398,7 @@ module.exports = {
       const enabled = interaction.options.getBoolean('enabled');
       settings.wordBlacklist.deleteMessages = enabled;
       await settings.save();
-      wordBlacklistService.invalidateCache(interaction.guild.id);
+      wordBlacklistService.invalidateCache(guildId);
       return interaction.editReply({
         embeds: [simple(
           `✅  Message Deletion ${enabled ? 'Enabled' : 'Disabled'}`,
