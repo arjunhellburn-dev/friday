@@ -10,29 +10,30 @@ F.R.I.D.A.Y is a production-ready, multi-guild Discord moderation, community man
 
 | Feature | Details |
 |---|---|
-| **78 Slash Commands** | Organized across 7 categories: Community (28), Moderation (21), Utility (11), Developer (9), Economy (7), Protection (1), Roles (1) |
+| **85 Slash Commands** | Organized across 7 categories: Community (34), Moderation (21), Utility (11), Developer (9), Economy (7), Protection (1), Roles (2) |
 | **Components V2 UI** | Transparent-style V2 containers, action buttons, select menus, modals, and autocomplete |
 | **Centralized Config** | `src/config.js` controls all emojis, developer IDs, default prefix, branding, and premium gates |
 | **Moderation & Cases** | `/ban` (with auto-expiring tempbans), `/kick`, `/mute`, `/warn`, `/warnings`, `/case`, `/clear`, `/slowmode`, `/lock`, `/lockdown`, `/blacklist` |
 | **Security & Anti-Nuke** | `/antinuke`, `/antispam`, `/antilink`, word blacklist & whitelist, and 3-layer role hierarchy checks |
 | **Verification Suite** | `/verification` with Captcha, Adaptive, WebCheck (VPN/Alts), Passcode, and Allowlist modes |
-| **Staff & Community** | `/ticket` (HTML transcripts), `/staffsetup`, `/staffmanage` (LOA/notes/strikes), `/jointocreate` (16-button VC panel), `/reactionrole`, `/buttonrole`, `/dropdownrole`, `/rolepanel`, `/giveaway`, `/poll`, `/starboard`, `/birthday`, `/invite`, `/suggest` |
-| **Audit Logs & Snipe** | `/logs` (message delete & edit logging), `/snipe`, `/backup`, `/autopurge`, `/sticky`, `/welcome`, `/branding` |
+| **Staff & Community** | `/ticket` (HTML transcripts), `/staffsetup`, `/staffmanage` (LOA/notes/strikes/VC & chat attendance/reminders), `/jointocreate` (16-button VC panel), `/reactionrole`, `/buttonrole`, `/dropdownrole`, `/rolepanel`, `/giveaway`, `/poll`, `/starboard`, `/birthday`, `/invite`, `/suggest`, `/revive`, `/boost`, `/bump`, `/autoresponder`, `/role` |
+| **Leveling & Welcome** | `/rank` & `/leveling` (avatar-adaptive Canvas rank cards, XP, role rewards), `/welcome` (avatar-adaptive Canvas welcome banner + V2 card) |
+| **Audit Logs & Snipe** | `/logs` (message deletes/edits, joins/leaves, bans/kicks, channel/role changes), `/snipe`, `/backup`, `/autopurge`, `/sticky`, `/branding` |
 | **Economy & Fun** | `/profile`, `/cash`, `/daily`, `/transfer`, `/coinflip`, `/slot`, `/guessthenumber`, `/chatcount`, `/afk`, `/reminder` |
 | **Premium System** | Per-guild premium tiers (`/premium`, `/grantpremium`, `/revokepremium`) gating advanced perks |
 | **MongoDB Persistence** | Connects to `MONGO_URI` or falls back to embedded `mongodb-memory-server` (`./data/db`) |
 
 ---
 
-## 📚 Command Categories (78 Total)
+## 📚 Command Categories (85 Total)
 
-- **Community Management (28):** `/autopurge`, `/autorole`, `/backup`, `/birthday`, `/branding`, `/buttonrole`, `/dropdownrole`, `/embed`, `/giveaway`, `/invite`, `/invites`, `/jointocreate`, `/logs`, `/poll`, `/prefix`, `/premium`, `/reactionrole`, `/rolepanel`, `/stafflist`, `/staffmanage`, `/staffsetup`, `/starboard`, `/sticky`, `/suggest`, `/temprole`, `/ticket`, `/verification`, `/welcome`
+- **Community Management (34):** `/autopurge`, `/autoresponder`, `/autorole`, `/backup`, `/birthday`, `/boost`, `/branding`, `/bump`, `/buttonrole`, `/dropdownrole`, `/embed`, `/giveaway`, `/invite`, `/invites`, `/jointocreate`, `/leveling`, `/logs`, `/poll`, `/prefix`, `/premium`, `/rank`, `/reactionrole`, `/revive`, `/rolepanel`, `/stafflist`, `/staffmanage`, `/staffsetup`, `/starboard`, `/sticky`, `/suggest`, `/temprole`, `/ticket`, `/verification`, `/welcome`
 - **Moderation (21):** `/antinuke`, `/antispam`, `/ban`, `/blacklist`, `/case`, `/clear`, `/friend`, `/girl`, `/guest`, `/kick`, `/lock`, `/lockdown`, `/mute`, `/slowmode`, `/staff`, `/unban`, `/unlock`, `/unmute`, `/vip`, `/warn`, `/warnings`
 - **Extras & Utilities (11):** `/afk`, `/chatcount`, `/clone`, `/guessthenumber`, `/help`, `/reminder`, `/server`, `/setalias`, `/setchatchannel`, `/skipprefix`, `/snipe`
 - **Developer & Owner (9):** `/botservers`, `/broadcast`, `/devstats`, `/diagnostics`, `/errorlogs`, `/grantpremium`, `/maintenance`, `/reload`, `/revokepremium`
 - **Economy (7):** `/cash`, `/coinflip`, `/daily`, `/economyrules`, `/profile`, `/slot`, `/transfer`
 - **Protection (1):** `/antilink`
-- **Role Config (1):** `/roleconfig`
+- **Roles (2):** `/role`, `/roleconfig`
 
 ---
 
@@ -46,12 +47,12 @@ friday-bot/
 │   ├── deploy-commands.js          ← Registers slash commands globally (or per-guild)
 │   │
 │   ├── commands/
-│   │   ├── community/              ← 28 community, ticket, staff, logs & verification commands
+│   │   ├── community/              ← 34 community, leveling, ticket, staff, logs & verification commands
 │   │   ├── developer/              ← 9 developer & premium management commands
 │   │   ├── economy/                ← 7 economy & casino commands
 │   │   ├── moderation/             ← 21 moderation, antinuke, case, lockdown & slowmode commands
 │   │   ├── protection/             ← Anti-link command
-│   │   ├── roles/                  ← Role config command
+│   │   ├── roles/                  ← Role management & config commands (/role, /roleconfig)
 │   │   └── utility/                ← 11 utility commands (/help, /afk, /snipe, /reminder, etc.)
 │   │
 │   ├── events/                     ← ready, interactionCreate, messageCreate, messageDelete, messageUpdate, guildMemberAdd/Remove, voiceStateUpdate, etc.

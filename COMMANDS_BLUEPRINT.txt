@@ -293,7 +293,8 @@ CATEGORY: COMMUNITY (20 commands)
   Subcommands :
     * /welcome setup — Configure the welcome channel, style, and text.
         - channel (Channel, required): Channel for welcome messages.
-        - use_v2 (Boolean, optional): Use Components V2 card layout instead of classic embed? (Default: false)
+        - use_v2 (Boolean, optional): Use Components V2 card layout? (Default: true)
+        - ping_role (Role, optional): Optional role to ping alongside the new member (e.g. @wlc).
         - title (String, optional): Title ({user}, {server}, {memberCount}, {inviter}).
         - description (String, optional): Body text with placeholders.
         - color (String, optional): Hex accent color (e.g. #5865F2).
@@ -305,6 +306,53 @@ CATEGORY: COMMUNITY (20 commands)
         - enabled (Boolean, required): Enable welcome messages?
     * /welcome test — Send a test welcome message using your account.
     * /welcome status — View current welcome configuration.
+
+/autoresponder
+  Description : 🤖 Configure custom keyword auto-responses for this server.
+  Subcommands :
+    * /autoresponder add — Add or update an autoresponder trigger.
+        - trigger (String, required): Trigger word or phrase.
+        - response (String, required): Response text ({user}, {user.name}, {server}).
+        - match_type (String, optional): How the trigger matches messages.
+        - use_v2 (Boolean, optional): Reply inside a Components V2 card? (Default: true)
+        - cooldown_seconds (Integer, optional): Cooldown in seconds (0-300).
+    * /autoresponder remove — Remove an autoresponder trigger.
+        - trigger (String, required): Trigger to remove.
+    * /autoresponder list — List all configured autoresponders.
+
+/boost
+  Description : 🚀 Configure server booster thank-you announcements and coin rewards.
+  Subcommands :
+    * /boost setup — Configure boost announcement channel, message, and coin reward.
+    * /boost toggle — Enable or disable boost announcements.
+    * /boost test — Send a test boost announcement preview.
+
+/bump
+  Description : 📣 Configure Disboard bump reminders and bumper coin rewards.
+  Subcommands :
+    * /bump setup — Configure bump reminder channel, ping role, and coin reward.
+    * /bump toggle — Enable or disable bump reminders.
+    * /bump status — View current bump reminder configuration.
+
+/leveling
+  Description : 📈 Configure the server leveling system, role rewards, and leaderboard.
+  Subcommands :
+    * /leveling lb — View the server XP & Level leaderboard.
+    * /leveling setup — Configure leveling announcements, cooldown, and booster multiplier.
+    * /leveling toggle — Enable or disable leveling.
+    * /leveling role-reward — Manage automatic role rewards for reaching levels.
+    * /leveling ignore-channel — Toggle whether a channel is ignored for XP gains.
+
+/rank
+  Description : 🏆 View your or another member's level and XP rank card.
+  Options     :
+    * user (User, optional): Member to check.
+
+/revive
+  Description : 💬 Revive a quiet chat with an engaging conversation starter.
+  Subcommands :
+    * /revive now — Post a chat-revive prompt in this channel (or configured channel).
+    * /revive setup — Configure chat reviver channel, role ping, cooldown, and auto-revive.
 
 ----------------------------------------------------------------------
 CATEGORY: DEVELOPER (9 commands)
@@ -600,8 +648,20 @@ CATEGORY: PROTECTION (1 commands)
         - role (Subcommand, optional): Toggle a role's exemption (all members with this role may post links).
 
 ----------------------------------------------------------------------
-CATEGORY: ROLES (1 commands)
+CATEGORY: ROLES (2 commands)
 ----------------------------------------------------------------------
+
+/role
+  Description : 🏷️ Add or remove a role for a user, all members, humans, or bots.
+  Subcommands :
+    * /role all — Add or remove a role for all members, humans only, or bots only.
+        - role (Role, required): Role to add or remove.
+        - target (String, optional): Who to apply the role to (All Members, Humans Only, Bots Only).
+        - action (String, optional): Add or remove the role (default: Add Role).
+    * /role user — Add, remove, or toggle a role on a specific member.
+        - user (User, required): Target member.
+        - role (Role, required): Role to assign or remove.
+        - action (String, optional): Add or remove (omit to toggle).
 
 /roleconfig
   Description : ⚙️  Configure the Role Giving system (Admin only).
