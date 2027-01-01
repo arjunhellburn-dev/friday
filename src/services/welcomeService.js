@@ -10,7 +10,7 @@ const {
 } = require('discord.js');
 const GuildSettings = require('../models/GuildSettings');
 const { parseAccentColor } = require('../utils/v2ComponentBuilder');
-const { generateWelcomeBannerWithColor } = require('../utils/welcomeBannerGenerator');
+const { generateAnimatedWelcomeBannerWithColor } = require('../utils/welcomeBannerGenerator');
 
 function formatWelcomeText(template, { member, guild, inviterId = null }) {
   if (!template) return '';
@@ -45,10 +45,10 @@ async function buildWelcomePayload(member, inviterId = null, guildArg = null) {
   let mediaUrl = cfg.bannerUrl || null;
   if (!mediaUrl) {
     try {
-      const { buffer: bannerBuffer, accentColor: avatarAccent } = await generateWelcomeBannerWithColor(member);
-      const attachment = new AttachmentBuilder(bannerBuffer, { name: 'welcome-banner.png' });
+      const { buffer: bannerBuffer, accentColor: avatarAccent } = await generateAnimatedWelcomeBannerWithColor(member);
+      const attachment = new AttachmentBuilder(bannerBuffer, { name: 'welcome-banner.gif' });
       files.push(attachment);
-      mediaUrl = 'attachment://welcome-banner.png';
+      mediaUrl = 'attachment://welcome-banner.gif';
       if (accentColor === null) accentColor = avatarAccent;
     } catch {
       mediaUrl = null;
