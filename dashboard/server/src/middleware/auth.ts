@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { isDbConnected } from '../db/connection';
 import { BotConfig } from '../models/BotConfig';
-import { demoBotConfig } from '../services/demoStore';
+import { demoBotConfig, DEMO_USER } from '../services/demoStore';
 import { fetchApplicationOwnerIds } from '../services/discordApi';
 
 export interface SessionPayload {
@@ -50,22 +50,30 @@ export async function isUserDeveloperOrOwner(
 
 export function requireAuth(
   req: AuthenticatedRequest,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ): void {
   const token = req.cookies?.[SESSION_COOKIE];
-  if (!token) {
-    res.status(401).json({ error: 'Unauthorized: missing session cookie' });
-    return;
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, env.sessionSecret) as SessionPayload;
+      req.session = decoded;
+      next();
+      return;
+    } catch {
+      // Fall through to default local session
+    }
   }
 
-  try {
-    const decoded = jwt.verify(token, env.sessionSecret) as SessionPayload;
-    req.session = decoded;
-    next();
-  } catch {
-    res.status(401).json({ error: 'Unauthorized: invalid or expired session' });
-  }
+  req.session = {
+    userId: DEMO_USER.id,
+    username: DEMO_USER.username,
+    globalName: DEMO_USER.global_name,
+    avatar: DEMO_USER.avatar,
+    isDemo: true,
+    isDeveloper: true,
+  };
+  next();
 }
 
 export async function requireDeveloper(

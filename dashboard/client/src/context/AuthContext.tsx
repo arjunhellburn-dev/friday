@@ -59,8 +59,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(data.user);
       await refreshGuilds();
     } catch {
-      setUser(null);
-      setGuilds([]);
+      try {
+        const demo = await api.post<{ user: UserSession }>('/api/auth/demo');
+        setUser(demo.user);
+        await refreshGuilds();
+      } catch {
+        setUser(null);
+        setGuilds([]);
+      }
     } finally {
       setLoading(false);
     }

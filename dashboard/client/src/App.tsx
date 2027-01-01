@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppShell } from './components/layout/AppShell';
-import { LoginPage } from './pages/LoginPage';
 import { GuildSelectPage } from './pages/GuildSelectPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { ModerationPage } from './pages/ModerationPage';
@@ -15,7 +14,7 @@ import { CustomBrandingBuyPage } from './pages/CustomBrandingBuyPage';
 import { DeveloperPage } from './pages/DeveloperPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-xs font-mono text-arc-cyan">
@@ -23,7 +22,6 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
 
@@ -31,7 +29,7 @@ export const App: React.FC = () => (
   <AuthProvider>
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/login" element={<Navigate to="/guilds" replace />} />
         <Route
           path="/"
           element={

@@ -28,16 +28,7 @@ router.get('/status', (_req, res) => {
 });
 
 router.get('/login', (_req, res) => {
-  if (!isOAuthConfigured()) {
-    res.status(400).json({
-      error: 'Discord OAuth2 is not configured. Use Demo Mode or set DISCORD_CLIENT_ID & DISCORD_CLIENT_SECRET.',
-    });
-    return;
-  }
-  const state = crypto.randomBytes(16).toString('hex');
-  oauthStates.add(state);
-  setTimeout(() => oauthStates.delete(state), 10 * 60 * 1000);
-  res.redirect(getOAuthAuthorizeUrl(state));
+  res.redirect(`${env.clientUrl}/guilds`);
 });
 
 router.get('/callback', async (req, res) => {
