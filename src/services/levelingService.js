@@ -1,6 +1,14 @@
+const {
+  AttachmentBuilder,
+  ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
+  MessageFlags,
+  TextDisplayBuilder,
+} = require('discord.js');
 const MemberLevel = require('../models/MemberLevel');
 const GuildSettings = require('../models/GuildSettings');
-const { buildV2Card } = require('../utils/v2ComponentBuilder');
+const { generateRankCard } = require('../utils/rankCardGenerator');
 
 const xpCooldowns = new Map();
 
@@ -87,13 +95,32 @@ async function awardMessageXp(message) {
     ? `\n🎁 Unlocked role${addedRoles.length > 1 ? 's' : ''}: ${addedRoles.map(r => `<@&${r.id}>`).join(', ')}`
     : '';
 
+  const stats = await getUserRankData(message.guild.id, message.author.id);
+  const { buffer, accentColor } = await generateRankCard({
+    member: message.member,
+    ...stats,
+    headerText: 'LEVEL UP',
+  });
+
+  const attachment = new AttachmentBuilder(buffer, { name: 'level-up.png' });
+  const container = new ContainerBuilder()
+    .setAccentColor(accentColor)
+    .addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL('attachment://level-up.png')
+      )
+    );
+  if (roleText) {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(roleText.trim()));
+  }
+
   await targetChannel.send({
-    ...buildV2Card({
-      title: '⬆️ Level Up!',
-      body: `GG <@${message.author.id}>! You reached **Level ${doc.level}**!${roleText}`,
-      thumbnailUrl: message.author.displayAvatarURL({ extension: 'png', size: 128 }),
-      footerText: `${message.guild.name}  •  Leveling System`,
-    }),
+    components: [
+      new TextDisplayBuilder().setContent(`GG <@${message.author.id}>!`),
+      container,
+    ],
+    files: [attachment],
+    flags: MessageFlags.IsComponentsV2,
     allowedMentions: { users: [message.author.id] },
   }).catch(() => {});
 }

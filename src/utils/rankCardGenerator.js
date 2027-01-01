@@ -1,16 +1,8 @@
 const { createCanvas } = require('@napi-rs/canvas');
-const {
-  fetchAvatarImage,
-  extractDominantHsl,
-  buildPaletteFromHsl,
-} = require('./welcomeBannerGenerator');
+const { fetchAvatarImage } = require('./welcomeBannerGenerator');
 
-const CARD_WIDTH = 900;
-const CARD_HEIGHT = 280;
-const LEFT_WIDTH = 270;
-const AVATAR_RADIUS = 86;
-const AVATAR_CX = 135;
-const AVATAR_CY = 140;
+const CARD_WIDTH = 960;
+const CARD_HEIGHT = 540;
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const radius = Math.min(r, w / 2, h / 2);
@@ -23,159 +15,446 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function drawSparkle(ctx, cx, cy, size, color = '#f6d365', alpha = 0.9) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - size);
+  ctx.quadraticCurveTo(cx, cy, cx + size, cy);
+  ctx.quadraticCurveTo(cx, cy, cx, cy + size);
+  ctx.quadraticCurveTo(cx, cy, cx - size, cy);
+  ctx.quadraticCurveTo(cx, cy, cx, cy - size);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStar5(ctx, cx, cy, outerR, innerR, fill = '#f8d25c', stroke = '#b87d14') {
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (Math.PI / 5) * i - Math.PI / 2;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawHeartIcon(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(0, 22);
+  ctx.bezierCurveTo(-34, 2, -34, -24, -15, -24);
+  ctx.bezierCurveTo(-5, -24, 0, -14, 0, -10);
+  ctx.bezierCurveTo(0, -14, 5, -24, 15, -24);
+  ctx.bezierCurveTo(34, -24, 34, 2, 0, 22);
+  ctx.closePath();
+
+  const grad = ctx.createLinearGradient(-20, -24, 20, 24);
+  grad.addColorStop(0, '#ffa3c4');
+  grad.addColorStop(0.55, '#f46d9a');
+  grad.addColorStop(1, '#c94474');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#3b1d2a';
+  ctx.stroke();
+
+  // Gloss highlight
+  ctx.beginPath();
+  ctx.ellipse(-12, -13, 6, 3.5, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPotionIcon(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Cork
+  ctx.fillStyle = '#c4905a';
+  ctx.strokeStyle = '#3b2416';
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, -7, -34, 14, 10, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Flask neck + body
+  ctx.beginPath();
+  ctx.moveTo(-8, -24);
+  ctx.lineTo(8, -24);
+  ctx.lineTo(8, -14);
+  ctx.quadraticCurveTo(26, -4, 25, 14);
+  ctx.quadraticCurveTo(24, 28, 0, 28);
+  ctx.quadraticCurveTo(-24, 28, -25, 14);
+  ctx.quadraticCurveTo(-26, -4, -8, -14);
+  ctx.closePath();
+
+  ctx.fillStyle = 'rgba(180, 220, 255, 0.25)';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#89b4d8';
+  ctx.stroke();
+
+  // Glowing blue XP liquid
+  ctx.save();
+  ctx.clip();
+  const liq = ctx.createLinearGradient(0, -2, 0, 28);
+  liq.addColorStop(0, '#4cc9ff');
+  liq.addColorStop(0.5, '#1c86ee');
+  liq.addColorStop(1, '#104e9e');
+  ctx.fillStyle = liq;
+  ctx.fillRect(-26, -2, 52, 32);
+
+  // Liquid surface
+  ctx.beginPath();
+  ctx.ellipse(0, -2, 20, 4, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#7ee0ff';
+  ctx.fill();
+  ctx.restore();
+
+  // XP tag
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  drawRoundedRect(ctx, -12, 4, 24, 13, 3);
+  ctx.fill();
+  ctx.fillStyle = '#144c8a';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('XP', 0, 11);
+
+  ctx.restore();
+}
+
+function drawRankCrestIcon(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Outer laurel glow
+  ctx.shadowColor = 'rgba(246, 211, 101, 0.45)';
+  ctx.shadowBlur = 12;
+
+  // Laurel wings
+  ctx.fillStyle = '#d98a18';
+  ctx.beginPath();
+  ctx.ellipse(-22, 4, 8, 20, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(22, 4, 8, 20, 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  // Shield / Crest
+  ctx.beginPath();
+  ctx.moveTo(0, -25);
+  ctx.lineTo(20, -14);
+  ctx.lineTo(16, 12);
+  ctx.lineTo(0, 26);
+  ctx.lineTo(-16, 12);
+  ctx.lineTo(-20, -14);
+  ctx.closePath();
+
+  const gold = ctx.createLinearGradient(-18, -24, 18, 24);
+  gold.addColorStop(0, '#ffe985');
+  gold.addColorStop(0.5, '#f5b027');
+  gold.addColorStop(1, '#b8680a');
+  ctx.fillStyle = gold;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#633404';
+  ctx.stroke();
+
+  drawStar5(ctx, 0, 1, 10, 4.5, '#fff6cc', '#b8680a');
+  ctx.restore();
+}
+
 /**
- * Generates an avatar-color-adaptive Canvas rank card matching the welcome banner aesthetic.
+ * Generates the F.R.I.D.A.Y Leveling / Rank card matching the plum-gold aesthetic.
  * @param {object} opts
  * @param {import('discord.js').GuildMember | { displayName?: string, user: { username?: string, displayAvatarURL?: Function } }} opts.member
  * @param {number} opts.level
  * @param {number} opts.xp
  * @param {number} opts.neededXp
  * @param {number} opts.rank
- * @param {number} opts.totalMessages
+ * @param {string} [opts.headerText]
  * @returns {Promise<{ buffer: Buffer, accentColor: number }>}
  */
-async function generateRankCard({ member, level, xp, neededXp, rank, totalMessages }) {
+async function generateRankCard({ member, level, xp, neededXp, rank, headerText = 'LEVEL UP' }) {
   const displayName = member?.displayName || member?.user?.username || 'Member';
   const avatarUrl = typeof member?.user?.displayAvatarURL === 'function'
     ? member.user.displayAvatarURL({ extension: 'png', size: 512 })
     : null;
 
   const avatarImg = await fetchAvatarImage(avatarUrl);
-  const dom = extractDominantHsl(avatarImg);
-  const palette = buildPaletteFromHsl(dom);
-
   const canvas = createCanvas(CARD_WIDTH, CARD_HEIGHT);
   const ctx = canvas.getContext('2d');
 
-  // Left fluted panel
-  const fluteCount = 15;
-  const fluteWidth = LEFT_WIDTH / fluteCount;
-  for (let i = 0; i < fluteCount; i++) {
-    const x = i * fluteWidth;
-    const grad = ctx.createLinearGradient(x, 0, x + fluteWidth, 0);
-    grad.addColorStop(0, palette.fluteDark);
-    grad.addColorStop(0.25, palette.fluteMid);
-    grad.addColorStop(0.55, palette.fluteHighlight);
-    grad.addColorStop(0.85, palette.fluteMid);
-    grad.addColorStop(1, palette.fluteEdge);
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, 0, fluteWidth + 0.5, CARD_HEIGHT);
-  }
-
-  // Right gradient panel
-  const bg = ctx.createRadialGradient(LEFT_WIDTH + 180, CARD_HEIGHT * 0.4, 30, LEFT_WIDTH + 280, CARD_HEIGHT * 0.5, 480);
-  bg.addColorStop(0, palette.rightCenter);
-  bg.addColorStop(0.55, palette.rightMid);
-  bg.addColorStop(1, palette.rightEdge);
-  ctx.fillStyle = bg;
-  ctx.fillRect(LEFT_WIDTH, 0, CARD_WIDTH - LEFT_WIDTH, CARD_HEIGHT);
-
-  // Seam shadow
-  const seam = ctx.createLinearGradient(LEFT_WIDTH - 2, 0, LEFT_WIDTH + 14, 0);
-  seam.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
-  seam.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = seam;
-  ctx.fillRect(LEFT_WIDTH - 2, 0, 16, CARD_HEIGHT);
-
-  // Circular avatar with drop shadow
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetX = 4;
-  ctx.shadowOffsetY = 5;
-  ctx.beginPath();
-  ctx.arc(AVATAR_CX, AVATAR_CY, AVATAR_RADIUS, 0, Math.PI * 2);
-  ctx.fillStyle = '#141416';
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(AVATAR_CX, AVATAR_CY, AVATAR_RADIUS, 0, Math.PI * 2);
-  ctx.closePath();
+  // Outer rounded clip + plum/mauve radial background
+  drawRoundedRect(ctx, 0, 0, CARD_WIDTH, CARD_HEIGHT, 26);
   ctx.clip();
-  if (avatarImg) {
-    ctx.drawImage(avatarImg, AVATAR_CX - AVATAR_RADIUS, AVATAR_CY - AVATAR_RADIUS, AVATAR_RADIUS * 2, AVATAR_RADIUS * 2);
-  } else {
-    ctx.fillStyle = palette.rightMid;
-    ctx.fillRect(AVATAR_CX - AVATAR_RADIUS, AVATAR_CY - AVATAR_RADIUS, AVATAR_RADIUS * 2, AVATAR_RADIUS * 2);
-    ctx.fillStyle = '#e8e5df';
-    ctx.font = '68px Georgia, "Times New Roman", serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText((displayName || '?').trim().charAt(0).toUpperCase(), AVATAR_CX, AVATAR_CY + 4);
-  }
-  ctx.restore();
 
+  const bg = ctx.createRadialGradient(260, 150, 40, 480, 270, 680);
+  bg.addColorStop(0, '#6c4d63');
+  bg.addColorStop(0.45, '#4b3448');
+  bg.addColorStop(1, '#231926');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+
+  // Subtle outer gold border
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(AVATAR_CX, AVATAR_CY, AVATAR_RADIUS, 0, Math.PI * 2);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = palette.avatarRing;
+  drawRoundedRect(ctx, 1.5, 1.5, CARD_WIDTH - 3, CARD_HEIGHT - 3, 25);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(232, 198, 128, 0.45)';
   ctx.stroke();
   ctx.restore();
 
-  // Right-side typography & XP bar
-  const textX = LEFT_WIDTH + 44;
-  const barWidth = CARD_WIDTH - textX - 44;
-
-  // Rank & Level header
+  // Top header glow + "LEVEL UP" / "RANK CARD"
   ctx.save();
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#b5b2ac';
-  ctx.font = '24px Georgia, "Times New Roman", serif';
-  ctx.fillText(`RANK #${rank}  •  ${totalMessages.toLocaleString()} MSGS`, textX, 66);
+  const topGlow = ctx.createRadialGradient(CARD_WIDTH / 2, 24, 10, CARD_WIDTH / 2, 24, 210);
+  topGlow.addColorStop(0, 'rgba(246, 211, 101, 0.16)');
+  topGlow.addColorStop(1, 'rgba(246, 211, 101, 0)');
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(CARD_WIDTH / 2 - 220, 0, 440, 70);
 
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#f2f0ec';
-  ctx.font = 'bold 28px Georgia, "Times New Roman", serif';
-  ctx.fillText(`LEVEL ${level}`, CARD_WIDTH - 44, 66);
+  ctx.strokeStyle = 'rgba(246, 211, 101, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(CARD_WIDTH / 2 - 125, 36);
+  ctx.lineTo(CARD_WIDTH / 2 - 68, 36);
+  ctx.moveTo(CARD_WIDTH / 2 + 68, 36);
+  ctx.lineTo(CARD_WIDTH / 2 + 125, 36);
+  ctx.stroke();
 
-  // Display name
-  ctx.textAlign = 'left';
-  const safeName = (displayName || 'Member').trim() || 'Member';
-  let nameSize = 46;
-  ctx.font = `${nameSize}px Georgia, "Times New Roman", serif`;
-  while (nameSize > 24 && ctx.measureText(safeName).width > barWidth) {
-    nameSize -= 2;
-    ctx.font = `${nameSize}px Georgia, "Times New Roman", serif`;
+  ctx.fillStyle = '#f5e4b8';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(headerText, CARD_WIDTH / 2, 36);
+  drawSparkle(ctx, CARD_WIDTH / 2, 12, 7, '#f6d365', 0.9);
+  ctx.restore();
+
+  // Avatar with warm golden glow ring
+  const avX = 175;
+  const avY = 200;
+  const avR = 104;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(255, 216, 125, 0.65)';
+  ctx.shadowBlur = 28;
+  ctx.beginPath();
+  ctx.arc(avX, avY, avR + 7, 0, Math.PI * 2);
+  const ringGrad = ctx.createLinearGradient(avX - avR, avY - avR, avX + avR, avY + avR);
+  ringGrad.addColorStop(0, '#fff2c2');
+  ringGrad.addColorStop(0.5, '#f2c15a');
+  ringGrad.addColorStop(1, '#d1922e');
+  ctx.fillStyle = ringGrad;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avX, avY, avR, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  if (avatarImg) {
+    ctx.drawImage(avatarImg, avX - avR, avY - avR, avR * 2, avR * 2);
+  } else {
+    ctx.fillStyle = '#3b2838';
+    ctx.fillRect(avX - avR, avY - avR, avR * 2, avR * 2);
+    ctx.fillStyle = '#f5e4b8';
+    ctx.font = 'bold 76px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((displayName || '?').trim().charAt(0).toUpperCase(), avX, avY + 4);
   }
-  ctx.fillStyle = '#f2f0ec';
-  ctx.fillText(safeName, textX, 128, barWidth);
+  ctx.restore();
 
-  // XP progress bar
-  const barY = 168;
-  const barH = 26;
+  // Cute star badge on bottom-right of avatar
+  drawStar5(ctx, avX + 76, avY + 78, 22, 10, '#ffe17d', '#c4831a');
+
+  // Sparkles flanking avatar
+  drawSparkle(ctx, 50, 150, 9, '#f6d365', 0.85);
+  drawSparkle(ctx, 44, 198, 7, '#f6d365', 0.7);
+  drawSparkle(ctx, 54, 248, 6, '#f6d365', 0.75);
+  drawSparkle(ctx, 298, 150, 9, '#f6d365', 0.85);
+
+  // Username + star
+  const rightX = 338;
+  const pillW = 576;
+  const safeName = (displayName || 'Member').trim() || 'Member';
+
+  ctx.save();
+  let nameSize = 44;
+  ctx.font = `600 ${nameSize}px sans-serif`;
+  while (nameSize > 24 && ctx.measureText(safeName).width > pillW - 44) {
+    nameSize -= 2;
+    ctx.font = `600 ${nameSize}px sans-serif`;
+  }
+  const nameGrad = ctx.createLinearGradient(rightX, 110, rightX, 158);
+  nameGrad.addColorStop(0, '#fff7dc');
+  nameGrad.addColorStop(1, '#efc062');
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = nameGrad;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(safeName, rightX, 148);
+
+  const nameW = ctx.measureText(safeName).width;
+  drawStar5(ctx, rightX + nameW + 16, 134, 8, 3.6, '#f6d365', null);
+  ctx.restore();
+
+  // Cream/parchment XP pill bar
+  const pillY = 200;
+  const pillH = 66;
   const ratio = neededXp > 0 ? Math.max(0, Math.min(1, xp / neededXp)) : 0;
 
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  drawRoundedRect(ctx, textX, barY, barWidth, barH, 13);
+  ctx.save();
+  drawRoundedRect(ctx, rightX, pillY, pillW, pillH, pillH / 2);
+  const pillBg = ctx.createLinearGradient(rightX, pillY, rightX, pillY + pillH);
+  pillBg.addColorStop(0, '#ede4d3');
+  pillBg.addColorStop(1, '#d8ccb7');
+  ctx.fillStyle = pillBg;
   ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#241a24';
+  ctx.stroke();
 
-  const fillW = Math.max(barH, Math.round(barWidth * ratio));
+  // Progress fill inside pill (subtle warm gold tint from LVL badge)
+  const badgeW = 84;
+  const trackW = pillW - badgeW;
   if (ratio > 0) {
-    const barGrad = ctx.createLinearGradient(textX, barY, textX + fillW, barY);
-    barGrad.addColorStop(0, palette.fluteMid);
-    barGrad.addColorStop(1, palette.fluteHighlight);
-    ctx.fillStyle = barGrad;
-    drawRoundedRect(ctx, textX, barY, fillW, barH, 13);
-    ctx.fill();
+    ctx.save();
+    drawRoundedRect(ctx, rightX + 2, pillY + 2, pillW - 4, pillH - 4, (pillH - 4) / 2);
+    ctx.clip();
+    const fillGrad = ctx.createLinearGradient(rightX + badgeW, pillY, rightX + badgeW + trackW * ratio, pillY);
+    fillGrad.addColorStop(0, 'rgba(242, 193, 90, 0.38)');
+    fillGrad.addColorStop(1, 'rgba(242, 193, 90, 0.16)');
+    ctx.fillStyle = fillGrad;
+    ctx.fillRect(rightX + badgeW - 14, pillY, trackW * ratio + 14, pillH);
+    ctx.restore();
   }
 
-  // XP label below bar
-  ctx.fillStyle = '#c4c1bc';
-  ctx.font = '20px Georgia, "Times New Roman", serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(`${xp.toLocaleString()} / ${neededXp.toLocaleString()} XP`, textX, 228);
+  // Dark brown/charcoal LVL badge on left end of pill
+  drawRoundedRect(ctx, rightX + 2, pillY + 2, badgeW, pillH - 4, (pillH - 4) / 2);
+  ctx.fillStyle = '#3b2c1d';
+  ctx.fill();
 
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e8d7b7';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('LVL', rightX + 2 + badgeW / 2, pillY + 22);
+
+  ctx.fillStyle = '#f6d365';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(String(level), rightX + 2 + badgeW / 2, pillY + 50);
+
+  // XP numbers right-aligned inside pill
   ctx.textAlign = 'right';
-  ctx.fillText(`${Math.round(ratio * 100)}%`, CARD_WIDTH - 44, 228);
+  ctx.textBaseline = 'middle';
+  const totalText = ` / ${neededXp.toLocaleString()}`;
+  ctx.font = '22px sans-serif';
+  const totalW = ctx.measureText(totalText).width;
+  ctx.fillStyle = '#7a6b58';
+  ctx.fillText(totalText, rightX + pillW - 24, pillY + pillH / 2);
+
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillStyle = '#2b5580';
+  ctx.fillText(xp.toLocaleString(), rightX + pillW - 24 - totalW, pillY + pillH / 2);
   ctx.restore();
+
+  // Bottom 3-column stats panel
+  const panX = 28;
+  const panY = 366;
+  const panW = CARD_WIDTH - 56;
+  const panH = 146;
+
+  ctx.save();
+  drawRoundedRect(ctx, panX, panY, panW, panH, 22);
+  ctx.fillStyle = 'rgba(20, 14, 24, 0.56)';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(232, 198, 128, 0.45)';
+  ctx.stroke();
+
+  drawRoundedRect(ctx, panX + 6, panY + 6, panW - 12, panH - 12, 17);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(232, 198, 128, 0.22)';
+  ctx.stroke();
+
+  // Vertical column dividers
+  const colW = panW / 3;
+  ctx.strokeStyle = 'rgba(232, 198, 128, 0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(panX + colW, panY + 26);
+  ctx.lineTo(panX + colW, panY + panH - 26);
+  ctx.moveTo(panX + colW * 2, panY + 26);
+  ctx.lineTo(panX + colW * 2, panY + panH - 26);
+  ctx.stroke();
+  ctx.restore();
+
+  // Column 1: LEVEL (Heart)
+  drawHeartIcon(ctx, panX + 62, panY + 74);
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#a89ba6';
+  ctx.font = '16px sans-serif';
+  ctx.fillText('LEVEL', panX + 116, panY + 58);
+  ctx.fillStyle = '#f6d365';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(String(level), panX + 116, panY + 102);
+
+  // Column 2: XP (Potion)
+  drawPotionIcon(ctx, panX + colW + 64, panY + 74);
+  ctx.fillStyle = '#a89ba6';
+  ctx.font = '16px sans-serif';
+  ctx.fillText('XP', panX + colW + 114, panY + 58);
+
+  const xpStr = xp.toLocaleString();
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillStyle = '#3b76b8';
+  ctx.fillText(xpStr, panX + colW + 114, panY + 100);
+  const xpW = ctx.measureText(xpStr).width;
+  ctx.font = '22px sans-serif';
+  ctx.fillStyle = '#9a8f9a';
+  ctx.fillText(` / ${neededXp.toLocaleString()}`, panX + colW + 114 + xpW, panY + 100);
+
+  // Column 3: RANK (Crest)
+  drawRankCrestIcon(ctx, panX + colW * 2 + 64, panY + 74);
+  ctx.fillStyle = '#a89ba6';
+  ctx.font = '16px sans-serif';
+  ctx.fillText('RANK', panX + colW * 2 + 114, panY + 58);
+  ctx.fillStyle = '#a855f7';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(String(rank), panX + colW * 2 + 114, panY + 102);
+  ctx.restore();
+
+  // Subtle corner sparkles on bottom panel
+  drawSparkle(ctx, panX + 18, panY + 18, 4, '#f6d365', 0.6);
+  drawSparkle(ctx, panX + panW - 18, panY + 18, 4, '#f6d365', 0.6);
+  drawSparkle(ctx, panX + panW / 2, panY + 14, 5, '#f6d365', 0.7);
 
   return {
     buffer: canvas.toBuffer('image/png'),
-    accentColor: palette.accentInt,
+    accentColor: 0x6c4d63,
   };
 }
 
